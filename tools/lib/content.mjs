@@ -51,6 +51,7 @@ export function loadStories(root, config) {
     if (num > config.goal) { errors.push(`[${where}] 번호 ${num}은(는) 목표 편수 ${config.goal}보다 큽니다.`); continue; }
     const title = String(r.title ?? '').trim();
     if (!title) { errors.push(`[${where}] '제목'이 비어 있습니다.`); continue; }
+    if (!r.__sample && /^\s*\[예시\]/.test(title)) { errors.push(`[${where}] 제목이 "[예시]"로 시작합니다. 예시 원고는 실제 홈페이지에 올릴 수 없습니다. 실제 원고로 바꿔 주세요.`); continue; }
 
     const published = parseBool(r.published, true);
     if (!published) continue; // 비공개 원고는 홈페이지에 싣지 않습니다.

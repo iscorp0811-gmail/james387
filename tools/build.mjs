@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderMarkdown, escapeHtml as e } from '../assets/js/markdown.js';
-import { loadStories, parseFrontMatter, mapKeys, TOPICS, pad3 } from './lib/content.mjs';
+import { loadStories, parseFrontMatter, mapKeys, parseBool, TOPICS, pad3 } from './lib/content.mjs';
+import { decodeText, csvToObjects } from './lib/csv.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
@@ -166,6 +167,7 @@ ${body}
     <div class="footer-brand">
       <p class="footer-title">JAMES의 인생 이야기 <em>387</em></p>
       <p class="footer-slogan"><span>${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
+      ${config.brandMessage ? `<p class="footer-message">${e(config.brandMessage)}</p>` : ''}
     </div>
     <ul class="footer-links">
       ${NAV.slice(1).map((n) => `<li><a href="${u(n.href)}">${n.ko}</a></li>`).join('')}
@@ -248,13 +250,62 @@ const pageHead = ({ kicker, title, lead = '', cls = '' }) => `<header class="pag
   ${lead ? `<p class="lead">${lead}</p>` : ''}
 </div></header>`;
 
-const personLd = { '@type': 'Person', name: config.author, url: abs('about/'), sameAs: [config.threadsUrl] };
+/* 작가 사진: authorPhoto 가 확장자 없는 기본 이름이면 480·800·1200 크기의 WebP/JPEG 반응형 이미지를 씁니다. */
+function jpegSize(file) {
+  try {
+    const b = fs.readFileSync(file);
+    if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+    let i = 2;
+    while (i < b.length) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  } catch { /* 없음 */ }
+  return null;
+}
+const PHOTO = (() => {
+  const p = String(config.authorPhoto || '').trim();
+  if (!p) return null;
+  if (/\.(jpe?g|png|webp|avif)$/i.test(p)) {
+    if (!fs.existsSync(path.join(ROOT, p))) { console.warn(`⚠️  작가 사진 파일이 없습니다: ${p}`); return null; }
+    return { single: p, dim: /\.jpe?g$/i.test(p) ? jpegSize(path.join(ROOT, p)) : null, og: p };
+  }
+  const widths = [480, 800, 1200].filter((w) => fs.existsSync(path.join(ROOT, `${p}-${w}.jpg`)));
+  if (!widths.length) { console.warn(`⚠️  작가 사진 파일이 없습니다: ${p}-480.jpg 등`); return null; }
+  const big = `${p}-${widths[widths.length - 1]}.jpg`;
+  return { base: p, widths, dim: jpegSize(path.join(ROOT, big)), og: big };
+})();
+const photoAlt = e(config.authorPhotoAlt || `${config.author} 사진`);
+function authorPicture({ sizes = '100vw', loading = 'lazy', cls = '' } = {}) {
+  if (!PHOTO) return '';
+  const wh = PHOTO.dim ? ` width="${PHOTO.dim.w}" height="${PHOTO.dim.h}"` : '';
+  if (PHOTO.single) return `<img class="${cls}" src="${e(resolveAsset(PHOTO.single))}" alt="${photoAlt}"${wh} loading="${loading}" decoding="async">`;
+  const set = (ext) => PHOTO.widths.map((w) => `${resolveAsset(`${PHOTO.base}-${w}.${ext}`)} ${w}w`).join(', ');
+  const fallback = resolveAsset(`${PHOTO.base}-${PHOTO.widths[Math.min(1, PHOTO.widths.length - 1)]}.jpg`);
+  return `<picture class="${cls}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="${fallback}" srcset="${set('jpg')}" sizes="${sizes}" alt="${photoAlt}"${wh} loading="${loading}" decoding="async"></picture>`;
+}
+const photoAbs = PHOTO ? ORIGIN + resolveAsset(PHOTO.og) : '';
+
+/* 전자책 목록: content/books.csv 에서 "공개: 예" 인 책만 화면에 보입니다. */
+function readBooks() {
+  const file = path.join(ROOT, 'content/books.csv');
+  if (!fs.existsSync(file)) return [];
+  return csvToObjects(decodeText(fs.readFileSync(file)))
+    .map((r) => ({ order: Number(r['순서']) || 0, title: r['제목'] || '', subtitle: r['부제'] || '', status: r['상태'] || '준비 중', link: r['판매링크'] || '', cover: r['표지이미지'] || '', show: parseBool(r['공개'], false) }))
+    .filter((b) => b.show && b.title)
+    .sort((a, b) => a.order - b.order);
+}
+
+const personLd = { '@type': 'Person', name: config.author, url: abs('about/'), sameAs: [config.threadsUrl], description: config.brandMessage, ...(photoAbs ? { image: photoAbs } : {}) };
 
 /* ---------------- 페이지 만들기 ---------------- */
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 copyDir(path.join(ROOT, 'assets'), path.join(OUT, 'assets'));
 copyDir(path.join(ROOT, 'images'), path.join(OUT, 'images'));
+if (fs.existsSync(path.join(ROOT, 'docs/양식'))) copyDir(path.join(ROOT, 'docs/양식'), path.join(OUT, 'admin/templates'));
 write('.nojekyll', '');
 
 const sitemap = [];
@@ -264,7 +315,6 @@ const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p),
 {
   const latest = [...stories].sort(byLatest).slice(0, 5);
   const featured = stories.filter((s) => s.featured).sort(byLatest).slice(0, 3);
-  const daughterList = stories.filter((s) => s.daughter).sort(byLatest).slice(0, 3);
   const topicCount = (slug) => stories.filter((s) => s.topics.includes(slug)).length;
 
   const body = `
@@ -306,16 +356,6 @@ ${featured.length ? `<section class="section featured-band">
   </div>
 </section>` : ''}
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head"><p class="kicker">Progress</p><h2>387칸의 원고지</h2></div>
-    <div class="progress-layout">
-      ${progressBlock()}
-      <div class="manuscript-wrap reveal">${manuscriptGrid()}<p class="manuscript-caption">한 칸이 한 편의 이야기입니다. 채워진 칸을 누르면 그 이야기로 이동합니다.</p></div>
-    </div>
-  </div>
-</section>
-
 <section class="section section-paper">
   <div class="wrap">
     <div class="section-head"><p class="kicker">Topics</p><h2>주제별로 읽기</h2><a class="more" href="${u('topics/')}">주제 안내 ${ICON.arrowR}</a></div>
@@ -330,15 +370,30 @@ ${featured.length ? `<section class="section featured-band">
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="letter reveal">
-      <p class="kicker">For My Daughter</p>
-      <h2>딸에게 전하는 이야기</h2>
-      <p class="letter-lead">아버지가 딸에게 전하고 싶은 인생의 지혜와 사랑을 따로 모아 두는 곳입니다.</p>
-      ${daughterList.length ? `<ul class="letter-list" role="list">${daughterList.map((s) => `<li><a href="${storyUrl(s)}"><span>No. ${s.id}</span>${e(s.title)}</a></li>`).join('')}</ul>` : ''}
-      <a class="btn btn-line" href="${u('for-my-daughter/')}">딸에게 전하는 이야기 ${ICON.arrowR}</a>
+<section class="section philosophy" aria-labelledby="philo-h">
+  <div class="wrap philo-inner">
+    ${PHOTO ? `<a class="philo-photo reveal" href="${u('about/')}" aria-label="작가 소개 보기">${authorPicture({ sizes: '(min-width: 900px) 280px, 112px' })}</a>` : ''}
+    <div class="philo-text reveal">
+      <p class="kicker">Philosophy</p>
+      <h2 id="philo-h" class="sr-only">작가의 인생 철학</h2>
+      <blockquote class="motto"><p>${e(config.motto)}</p></blockquote>
+      <p class="motto-note">${e(config.mottoNote)}</p>
+      <p class="philo-by"><strong>${e(config.author)}</strong>가 삶의 철학으로 삼고 있는 문구입니다.</p>
+      ${(config.coreValues || []).length ? `<p class="values" aria-label="핵심 가치">${config.coreValues.map((v) => `<span>${e(v)}</span>`).join('')}</p>` : ''}
+      <div class="philo-links"><a class="btn btn-line" href="${u('about/')}">작가 소개 ${ICON.arrowR}</a><a class="text-link" href="${u('for-my-daughter/')}">딸에게 전하는 이야기 ${ICON.arrowR}</a></div>
     </div>
+  </div>
+</section>
+
+<section class="section books-band">
+  <div class="wrap books-inner reveal">
+    <div class="mini-book" aria-hidden="true"><span>JAMES 387</span><b>JAMES의<br>인생 이야기</b></div>
+    <div class="books-copy">
+      <p class="kicker">Books</p>
+      <h2>387개의 이야기, 마침내 한 권의 책으로</h2>
+      <p>387편의 이야기가 차곡차곡 쌓이면 주제별로 정리하고 다시 다듬어 전자책으로 출간할 계획입니다. <span class="book-status"><span class="dot"></span> 현재 출간 준비 중</span></p>
+    </div>
+    <a class="btn btn-line" href="${u('books/')}">전자책 안내 ${ICON.arrowR}</a>
   </div>
 </section>
 
@@ -369,6 +424,7 @@ ${featured.length ? `<section class="section featured-band">
 <section class="section tight">
   <div class="wrap narrow">
     ${progressStrip()}
+    <details class="manuscript-details"><summary>387칸 원고지로 진행 상황 보기</summary><div class="manuscript-wrap">${manuscriptGrid()}<p class="manuscript-caption">한 칸이 한 편의 이야기입니다. 채워진 칸을 누르면 그 이야기로 이동합니다.</p></div></details>
     ${stories.length ? `<form class="finder" role="search" action="${u('stories/')}" method="get" data-finder>
       <label class="search-box"><span class="sr-only">제목 또는 본문 검색</span>${ICON.search}<input type="search" name="q" placeholder="제목·본문 검색 (예: 아버지)" autocomplete="off" enterkeyhint="search"></label>
       <div class="filter-row">
@@ -491,44 +547,53 @@ stories.forEach((s, i) => {
   const list = stories.filter((s) => s.daughter);
   const body = `${pageHead({ kicker: 'For My Daughter', title: e(p.title || '딸에게 전하는 이야기'), lead: e(p.subtitle), cls: 'head-letter' })}
 <section class="section tight"><div class="wrap narrow">
-  <div class="letter-paper reveal"><div class="prose">${md(p.body)}</div></div>
+  <article class="letter-paper reveal" aria-label="${e(p.title || '딸에게 전하는 이야기')}"><div class="prose letter-prose signed">${md(p.body)}</div></article>
   <h2 class="list-h">딸에게 남기는 이야기 <small>${list.length}편</small></h2>
   ${list.length ? storyList(list) : '<div class="empty"><p>딸에게 전하는 첫 이야기를 정성껏 준비하고 있습니다.</p></div>'}
 </div></section>`;
-  write('for-my-daughter/index.html', layout({ title: p.title || '딸에게 전하는 이야기', description: '아버지가 딸에게 전하고 싶은 인생의 지혜와 사랑을 담은 이야기 모음입니다.', pathName: 'for-my-daughter/', body, section: 'daughter' }));
+  write('for-my-daughter/index.html', layout({ title: p.title || '딸에게 전하는 이야기', description: p.subtitle || '아버지가 딸에게 전하고 싶은 인생의 지혜와 사랑을 담은 이야기 모음입니다.', pathName: 'for-my-daughter/', body, section: 'daughter' }));
   addSitemap('for-my-daughter/', BUILD_DATE, '0.7');
 }
 
 /* --- 작가 소개 --- */
 {
   const p = readPage('about');
-  const photo = config.authorPhoto
-    ? `<img src="${e(resolveAsset(config.authorPhoto))}" alt="${e(config.author)} 사진" width="320" height="400" decoding="async">`
+  const photo = PHOTO
+    ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 360px, calc(100vw - 40px)', cls: 'portrait-img' })
     : `<div class="portrait-placeholder" role="img" aria-label="작가 사진 준비 중"><span class="mono">J</span><span class="ph-name">JAMES CHO</span><span class="ph-note">사진 준비 중</span></div>`;
   const body = `${pageHead({ kicker: 'About James', title: e(p.title || '작가 소개'), lead: e(p.subtitle) })}
 <section class="section tight"><div class="wrap about-layout">
-  <figure class="portrait reveal">${photo}<figcaption>${e(config.author)}<br><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">@${e(config.threadsHandle)}</a></figcaption></figure>
-  <div class="prose about-prose">${md(p.body)}</div>
+  <figure class="portrait reveal">${photo}<figcaption>
+    ${config.motto ? `<span class="epigraph">“${e(config.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">작가가 삶의 철학으로 삼고 있는 문구</span>` : ''}
+    <span class="cap-name">${e(config.author)}</span>
+    ${(config.coreValues || []).length ? `<span class="values">${config.coreValues.map((v) => `<span>${e(v)}</span>`).join('')}</span>` : ''}
+    <a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a>
+  </figcaption></figure>
+  <div class="prose about-prose signed">${md(p.body)}</div>
 </div></section>`;
-  write('about/index.html', layout({ title: p.title || '작가 소개', description: `${config.author} — ${config.title}를 쓰는 사람, 그리고 글을 쓰는 이유.`, pathName: 'about/', body, section: 'about', jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personLd } }));
+  write('about/index.html', layout({ title: p.title || '작가 소개', description: `${config.author} — ${p.subtitle || config.brandMessage} ${config.motto || ''}`.trim(), pathName: 'about/', body, section: 'about', image: PHOTO ? PHOTO.og : '', jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personLd } }));
   addSitemap('about/', BUILD_DATE, '0.6');
 }
 
 /* --- 전자책 --- */
 {
   const p = readPage('books');
+  const books = readBooks();
+  const cover = (title, sub) => `<div class="book-cover"><span class="bc-brand">JAMES 387</span><span class="bc-line"></span><span class="bc-title">${title}</span><span class="bc-slogan">${sub}</span></div>`;
+  const shelf = books.length
+    ? books.map((b) => `<div class="book reveal">
+      ${b.cover ? `<img class="book-img" src="${e(resolveAsset(b.cover))}" alt="${e(b.title)} 표지" loading="lazy" decoding="async">` : cover(e(b.title), e(b.subtitle || config.sloganEn))}
+      <p class="book-status"><span class="dot"></span> ${e(b.status)}</p>
+      ${b.link ? `<a class="btn btn-green" href="${e(b.link)}" target="_blank" rel="noopener">판매처에서 보기 ${ICON.ext}</a>` : ''}
+    </div>`).join('')
+    : `<div class="book reveal" aria-label="전자책 출간 준비 중">${cover('JAMES의<br>인생 이야기', '387 Stories, One Life')}<p class="book-status"><span class="dot"></span> 출간 준비 중</p></div>`;
   const body = `${pageHead({ kicker: 'Books', title: e(p.title || '전자책'), lead: e(p.subtitle) })}
 <section class="section tight"><div class="wrap narrow">
-  <div class="book-shelf">
-    <div class="book reveal" aria-label="전자책 출간 준비 중">
-      <div class="book-cover"><span class="bc-brand">JAMES 387</span><span class="bc-line"></span><span class="bc-title">JAMES의<br>인생 이야기</span><span class="bc-slogan">387 Stories, One Life</span></div>
-      <p class="book-status"><span class="dot"></span> 출간 준비 중</p>
-    </div>
-  </div>
-  <div class="prose">${md(p.body)}</div>
+  <div class="book-shelf">${shelf}</div>
+  <div class="prose signed">${md(p.body)}</div>
   <div class="center-actions"><a class="btn btn-green" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 출간 소식은 스레드에서</a></div>
 </div></section>`;
-  write('books/index.html', layout({ title: p.title || '전자책', description: 'JAMES의 인생 이야기 387 전자책 출간 준비 공간입니다.', pathName: 'books/', body, section: 'books' }));
+  write('books/index.html', layout({ title: p.title || '전자책', description: `${p.subtitle || 'JAMES의 인생 이야기 387 전자책 출간 준비 공간입니다.'} 현재 출간 준비 중입니다.`, pathName: 'books/', body, section: 'books' }));
   addSitemap('books/', BUILD_DATE, '0.5');
 }
 
@@ -552,6 +617,15 @@ write('404.html', layout({
     <a class="admin-card" href="${ghBase}/tree/${gh.branch}/content/stories" target="_blank" rel="noopener"><strong>📂 원고 폴더 열기</strong><span>GitHub의 content/stories 폴더</span></a>
     <a class="admin-card" href="${ghBase}/actions" target="_blank" rel="noopener"><strong>🚀 배포 상태 보기</strong><span>초록색 ✓ 이면 반영 완료</span></a>
     <a class="admin-card" href="${ghBase}/edit/${gh.branch}/site.config.json" target="_blank" rel="noopener"><strong>⚙️ 사이트 설정</strong><span>테스트 예시 숨기기, 방문자 통계 등</span></a>
+  </div>
+  <div class="admin-templates">
+    <h2>📎 양식 내려받기</h2>
+    <ul>
+      <li><a href="${u('admin/templates/원고-일괄등록-양식.csv')}" download>여러 편 등록 — 빈 양식 (CSV)</a></li>
+      <li><a href="${u('admin/templates/원고-일괄등록-예시.csv')}" download>여러 편 등록 — 채우는 법 예시 (CSV)</a></li>
+      <li><a href="${u('admin/templates/한편-등록-양식.md')}" download>한 편 등록 양식 (.md)</a></li>
+      <li><a href="${u('admin/templates/입력-항목-설명서.md')}" download>입력 항목·주제 설명서</a></li>
+    </ul>
   </div>
   <p class="admin-safe">🔒 <strong>안전 안내</strong> — 이 화면들은 원고 파일을 <em>만들어 주기만</em> 합니다. 실제 게시와 수정은 GitHub 저장소에 쓰기 권한이 있는 계정(운영자)만 할 수 있으며, 다른 사람이 같은 버튼을 눌러도 운영자의 승인 없이는 홈페이지가 바뀌지 않습니다.</p>
   <div class="admin-status">
@@ -602,7 +676,7 @@ write('404.html', layout({
   const importBody = `${pageHead({ kicker: 'Admin · Import', title: '여러 편 한꺼번에 등록', lead: '엑셀·구글 시트로 정리한 원고(CSV)나 원고 파일(.md) 여러 개를 올리기 전에 먼저 검사합니다. 파일은 이 기기 안에서만 열리며 어디에도 전송되지 않습니다.' })}
 <section class="section tight"><div class="wrap narrow" data-importer data-goal="${config.goal}" data-github="${e(JSON.stringify(gh))}" data-used="${[...realNumbers].join(',')}">
   <ol class="steps">
-    <li><strong>파일 고르기</strong> — CSV 파일 또는 원고 파일(.md)을 여러 개 한꺼번에 고르세요. <a href="${ghBase}/raw/${gh.branch}/content/stories-template.csv">CSV 양식 내려받기</a></li>
+    <li><strong>파일 고르기</strong> — CSV 파일 또는 원고 파일(.md)을 여러 개 한꺼번에 고르세요. <a href="${u('admin/templates/원고-일괄등록-양식.csv')}" download>빈 CSV 양식</a> · <a href="${u('admin/templates/원고-일괄등록-예시.csv')}" download>예시 CSV</a> · <a href="${u('admin/templates/입력-항목-설명서.md')}" download>항목 설명서</a></li>
     <li><strong>검사 결과 확인</strong> — ❌ 표시가 있으면 원본을 고친 뒤 다시 고르세요. ✅ 만 등록됩니다.</li>
     <li><strong>올리기</strong> — 아래 두 방법 중 하나를 고르세요.</li>
   </ol>

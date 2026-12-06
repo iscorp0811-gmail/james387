@@ -120,6 +120,7 @@ export function checkStory(r, goal = 387) {
   else if (number > goal) errors.push(`번호가 ${goal}보다 큽니다`);
   const title = one(r.title);
   if (!title) errors.push('제목이 비어 있습니다');
+  else if (/^\s*\[예시\]/.test(title)) errors.push('제목이 [예시]로 시작합니다 — 예시 줄은 지우고 실제 원고만 올려 주세요');
   const date = parseDate(r.date);
   if (date === null) errors.push('작성일 형식 오류 (예: 2026-12-06)');
   else if (!date) warnings.push('작성일 없음');
