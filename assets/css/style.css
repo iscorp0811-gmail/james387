@@ -66,6 +66,7 @@ h1, h2, h3 { font-family: var(--f-serif); font-weight: 700; line-height: 1.35; l
 p { margin: 0; }
 code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; background: var(--paper-2); padding: .1em .35em; border-radius: 3px; }
 
+[hidden] { display: none !important; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--green); color: var(--ivory); padding: 10px 16px; border-radius: var(--radius); }
 .skip:focus { top: 12px; color: var(--ivory); }

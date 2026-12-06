@@ -354,7 +354,7 @@ ${featured.length ? `<section class="section featured-band">
 <section class="section tight">
   <div class="wrap narrow">
     ${progressBlock({ compact: true })}
-    <form class="finder" role="search" action="${u('stories/')}" method="get" data-finder>
+    ${stories.length ? `<form class="finder" role="search" action="${u('stories/')}" method="get" data-finder>
       <label class="search-box"><span class="sr-only">제목 또는 본문 검색</span>${ICON.search}<input type="search" name="q" placeholder="제목·본문 검색 (예: 아버지)" autocomplete="off" enterkeyhint="search"></label>
       <div class="filter-row">
         <div class="chips" role="group" aria-label="주제 선택">
@@ -369,7 +369,7 @@ ${featured.length ? `<section class="section featured-band">
       </div>
       <input type="hidden" name="topic" value="">
     </form>
-    <p class="result-count" aria-live="polite" data-result-count>전체 ${fmtNum(stories.length)}편</p>
+    <p class="result-count" aria-live="polite" data-result-count>전체 ${fmtNum(stories.length)}편</p>` : ''}
     ${stories.length ? storyList(stories, { headingTag: 'h2' }) : emptyNote('아직 등록된 이야기가 없습니다.')}
     <p class="no-result" hidden>찾으시는 이야기가 없습니다. 다른 낱말로 검색해 보세요.</p>
     <div class="more-wrap"><button type="button" class="btn btn-line" data-more hidden>더 보기</button></div>
