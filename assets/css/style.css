@@ -202,11 +202,6 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 .hero-slogan span:last-child { font-size: 1.05rem; color: rgba(245, 239, 227, .86); letter-spacing: .02em; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .hero-card { background: rgba(251, 248, 241, .06); border: 1px solid rgba(200, 171, 120, .4); padding: 24px; align-self: end; }
-.hero-card-label { font-size: .9rem; letter-spacing: .14em; color: var(--gold-soft); margin-bottom: 8px; }
-.hero .progress-count strong { color: var(--ivory); }
-.hero .progress-count span, .hero .progress-note { color: rgba(245, 239, 227, .78); }
-.hero .progress-pct { color: var(--gold-soft); }
-.hero .progress-bar { background: rgba(245, 239, 227, .15); }
 @media (min-width: 900px) {
   .hero-inner { grid-template-columns: 1.5fr 1fr; align-items: end; }
 }
@@ -222,10 +217,6 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 .progress-bar span { display: block; height: 100%; min-width: 3px; background: var(--gold); transform-origin: left; animation: grow 1.4s var(--ease) both .2s; }
 @keyframes grow { from { transform: scaleX(0); } }
 .progress-note { color: var(--ink-2); font-size: 1rem; }
-.progress.compact .progress-count strong { font-size: clamp(2.6rem, 9vw, 3.4rem); }
-.progress.compact .progress-pct { font-size: 1.6rem; }
-.progress.compact .progress-note { font-size: .95rem; }
-.section .progress.compact { padding: 20px 22px; background: var(--paper); border: 1px solid var(--line); margin-bottom: 28px; }
 
 .progress-layout { display: grid; gap: 32px; }
 @media (min-width: 960px) { .progress-layout { grid-template-columns: 1fr 1.6fr; gap: 56px; align-items: start; } }
@@ -502,7 +493,7 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 
 /* ---------- 다듬기: 숫자 가독성 · 모바일 여백 ---------- */
 /* Cormorant 의 옛 숫자체(0이 영문 O처럼 보임)를 반듯한 숫자로 */
-.hero-num, .progress-count strong, .progress-pct, .story-no, .story-number, .featured-no,
+.hero-num, .progress-count strong, .ps-figure strong, .ps-figure em, .progress-pct, .story-no, .story-number, .featured-no,
 .topic-idx, .pager-title em, .letter-list span, .footer-title em, .brand-text strong, .hero-slogan, .footer-slogan, .bc-slogan {
   font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1;
 }
@@ -515,3 +506,126 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 .story-info > *:not(:last-child):not(.badge-sample)::after { content: none; }
 .story-info > time + span::before { content: '·'; margin-right: 16px; color: var(--gold); }
 .back-wrap { margin-top: 32px; }
+
+/* =========================================================
+   2차 고도화 — 콘텐츠가 먼저 보이도록 높이·여백 압축
+   (색·로고·글꼴·분위기는 그대로, 크기와 간격만 조정)
+   ========================================================= */
+
+/* 공통 여백: 넓던 섹션 간격을 줄임 */
+.section { padding: clamp(40px, 6.5vw, 80px) 0; }
+.section.tight { padding: clamp(24px, 4.5vw, 48px) 0 clamp(44px, 6vw, 72px); }
+.section-head { margin-bottom: clamp(16px, 3vw, 28px); padding-bottom: 12px; }
+.page-head { padding: clamp(32px, 6vw, 64px) 0 clamp(22px, 4vw, 36px); }
+
+/* ---------- 홈 첫 화면: 모바일 기준 ---------- */
+.hero::before { inset: 10px; }
+.hero .wrap { padding-inline: calc(var(--gutter) + 8px); }
+.hero-inner { gap: 20px; padding-block: 32px 30px; }
+.hero-kicker { font-size: .95rem; }
+.hero-title { margin: 6px 0 12px; gap: 0 14px; align-items: center; flex-wrap: nowrap; }
+.hero-ko { font-size: clamp(1.85rem, 7.6vw, 2.2rem); line-height: 1.22; }
+.hero-num { font-size: clamp(4.2rem, 19vw, 5rem); }
+.hero-slogan { padding-left: 12px; }
+.hero-slogan span:first-child { font-size: 1.18rem; line-height: 1.4; }
+.hero-slogan span:last-child { font-size: 1rem; }
+.hero-actions { margin-top: 16px; gap: 10px; }
+.hero-actions .btn { min-height: 46px; padding: 0 20px; }
+.hero-card { padding: 14px 16px; background: rgba(251, 248, 241, .05); }
+
+/* 압축형 진행률 (첫 화면·목록) */
+.progress-strip .ps-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ps-label { font-size: .9rem; font-weight: 600; letter-spacing: .04em; color: var(--green-2); }
+.ps-figure { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.ps-figure strong { font-family: var(--f-latin); font-size: 2rem; line-height: 1; font-weight: 600; color: var(--green); }
+.ps-figure span { color: var(--muted); font-size: .95rem; }
+.ps-figure em { font-style: normal; font-family: var(--f-latin); font-size: 1.25rem; font-weight: 600; color: var(--gold); margin-left: 6px; }
+.progress-strip .progress-bar { margin: 8px 0 0; height: 5px; }
+.ps-note { margin-top: 10px; font-size: .98rem; color: var(--ink-2); line-height: 1.7; }
+.progress-strip.on-dark .ps-label { color: var(--gold-soft); }
+.progress-strip.on-dark .ps-figure strong { color: var(--ivory); }
+.progress-strip.on-dark .ps-figure span { color: rgba(245, 239, 227, .75); }
+.progress-strip.on-dark .ps-figure em { color: var(--gold-soft); }
+.progress-strip.on-dark .progress-bar { background: rgba(245, 239, 227, .15); }
+.progress-strip.on-dark .ps-note { color: rgba(245, 239, 227, .8); }
+.section .progress-strip:not(.on-dark) { padding: 14px 18px; background: var(--paper); border: 1px solid var(--line); margin-bottom: 22px; }
+@media (max-width: 899px) { .hero .ps-note { display: none; } }  /* 모바일 첫 화면은 숫자만, 문구는 아래 원고지 영역에 */
+
+/* 원고지 영역의 진행률 */
+.progress-label { font-size: .95rem; font-weight: 600; color: var(--green-2); letter-spacing: .04em; margin-bottom: 4px; }
+.progress-note { line-height: 1.75; }
+
+/* 홈: 최신 이야기를 첫 화면 가까이 */
+.hero + .section { padding-top: 26px; }
+.story-link { padding: 18px 2px; }
+
+/* ---------- 홈 첫 화면: PC ---------- */
+@media (min-width: 900px) {
+  .hero::before { inset: 16px; }
+  .hero .wrap { padding-inline: calc(var(--gutter) + 14px); }
+  .hero-inner { grid-template-columns: 1.45fr 1fr; gap: 48px; padding-block: 78px 70px; }
+  .hero-kicker { font-size: 1.08rem; }
+  .hero-title { margin: 10px 0 16px; gap: 0 22px; }
+  .hero-ko { font-size: 3.3rem; }
+  .hero-num { font-size: 8.6rem; }
+  .hero-slogan span:first-child { font-size: 1.35rem; }
+  .hero-slogan span:last-child { font-size: 1.05rem; }
+  .hero-actions { margin-top: 26px; }
+  .hero-actions .btn { min-height: 50px; padding: 0 24px; }
+  .hero-card { padding: 22px 24px; }
+  .hero-card .ps-figure strong { font-size: 2.6rem; }
+  .hero + .section { padding-top: 40px; }
+  .story-link { padding: 20px 12px; }
+}
+
+/* ---------- 개별 이야기: 제목에서 본문까지 거리 단축 ---------- */
+.story-head { padding: 22px 0 10px; }
+.story-number { font-size: 2.3rem; }
+.story-number span { font-size: .42em; vertical-align: .55em; margin-right: 4px; }
+.story-h1 { font-size: clamp(1.5rem, 5.6vw, 2.1rem); margin-top: 6px; line-height: 1.38; max-width: 20em; }
+.story-info { margin-top: 10px; gap: 2px 0; font-size: .9rem; }
+.story-info > * { display: inline-flex; align-items: center; }
+.story-info > * + *:not(.badge-sample)::before { content: '·'; margin: 0 8px; color: var(--gold); }
+.story-info > time + span::before { content: '·'; margin: 0 8px; }
+.story-info a { color: var(--green-2); font-weight: 600; text-decoration: none; }
+.story-info a:hover { color: var(--gold); }
+.story-info a.gold { color: #8a6a36; }
+.story-info .badge-sample { margin-left: 8px; }
+.reader-tools { justify-content: center; gap: 6px; padding: 6px 0; margin-bottom: 18px; font-size: .88rem; }
+.reader-tools button { min-height: 38px; min-width: 44px; padding: 0 10px; font-size: .95rem; }
+.rt-label { margin-right: 2px; }
+.sample-note { padding: 8px 14px; margin-bottom: 16px; font-size: .92rem; }
+.prose { line-height: 1.85; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { margin-top: 1.7em; }
+.prose blockquote { margin: 1.4em 0; }
+.ornament { margin: 36px 0 24px; }
+.pager { margin-top: 36px; }
+.story-cover { margin-block: 4px 20px; }
+@media (min-width: 720px) {
+  .story-head { padding: 40px 0 12px; }
+  .story-number { font-size: 3rem; }
+  .story-info { font-size: .95rem; }
+  .reader-tools { margin-bottom: 24px; }
+}
+
+/* ---------- 운영자 도구 보강 ---------- */
+.admin-safe { padding: 14px 16px; border: 1px solid var(--gold-soft); background: #f8f0de; font-size: .95rem; line-height: 1.75; margin-bottom: 16px; }
+.mini-btn { margin-left: 8px; font: inherit; font-size: .82rem; font-weight: 600; padding: 4px 10px; border: 1px solid var(--green); border-radius: 999px; background: var(--paper); color: var(--green); cursor: pointer; vertical-align: middle; }
+.mini-btn:hover { background: var(--green); color: var(--ivory); }
+.steps { margin: 0 0 22px; padding-left: 1.3em; line-height: 1.8; }
+.steps li + li { margin-top: 4px; }
+.steps a { color: var(--green); }
+.field input[type="file"] { font: inherit; font-size: 1rem; padding: 12px; border: 1px dashed var(--green); border-radius: var(--radius); background: var(--paper); width: 100%; }
+.paste-box { margin: 12px 0 8px; }
+.paste-box summary { cursor: pointer; color: var(--green); font-weight: 600; padding: 6px 0; }
+.import-summary { margin: 18px 0 10px; font-size: 1.02rem; }
+.import-summary .ok { color: var(--green); } .import-summary .bad { color: #8a3b2b; }
+.admin-table tr.row-bad td { background: #fbeee6; }
+.admin-table small { color: var(--muted); }
+.admin-table small.from { font-size: .78rem; }
+.import-actions { margin-top: 28px; display: grid; gap: 18px; }
+.import-way { padding: 18px; border: 1px solid var(--line); background: var(--paper); }
+.import-way h2 { font-size: 1.12rem; color: var(--green); margin-bottom: 8px; }
+.import-way h2 small { font-family: var(--f-sans); font-weight: 500; font-size: .85rem; color: var(--muted); }
+.import-way p { font-size: .98rem; line-height: 1.75; margin-bottom: 12px; }

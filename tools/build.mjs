@@ -42,6 +42,7 @@ const fmtDate = (d) => {
   const [y, m, dd] = d.split('-').map(Number);
   return `${y}년 ${m}월 ${dd}일`;
 };
+const fmtShort = (d) => { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return `${y}. ${m}. ${dd}.`; };
 const fmtNum = (n) => Number(n).toLocaleString('ko-KR');
 const storyUrl = (s) => u(`stories/${s.id}/`);
 const byLatest = (a, b) => (b.date || '').localeCompare(a.date || '') || b.number - a.number;
@@ -215,14 +216,29 @@ function manuscriptGrid() {
   return `<div class="manuscript" role="img" aria-label="387칸 원고지 중 ${real.length}칸이 채워졌습니다">${cells.join('')}</div>`;
 }
 
-function progressBlock({ compact = false } = {}) {
-  return `<div class="progress${compact ? ' compact' : ''}">
+const PROGRESS_LABEL = '홈페이지 등록 진행률';
+const PROGRESS_NOTE = `스레드에서 이어온 ${fmtNum(config.goal)}편의 인생 이야기. 이제 이곳에 한 편씩 정성스럽게 담아갑니다.`;
+const progressBar = () => `<div class="progress-bar" role="progressbar" aria-label="${PROGRESS_LABEL}" aria-valuemin="0" aria-valuemax="${progress.goal}" aria-valuenow="${progress.done}" aria-valuetext="${fmtNum(progress.goal)}편 중 ${fmtNum(progress.done)}편 등록"><span style="width:${Math.min(100, progress.pct)}%"></span></div>`;
+
+/** 원고지 영역용 (넓은 진행률) */
+function progressBlock() {
+  return `<div class="progress">
+  <p class="progress-label">${PROGRESS_LABEL}</p>
   <div class="progress-figures">
     <p class="progress-count"><strong data-count="${progress.done}">${fmtNum(progress.done)}</strong><span>/ ${fmtNum(progress.goal)}편</span></p>
     <p class="progress-pct">${progress.pct}<small>%</small></p>
   </div>
-  <div class="progress-bar" role="progressbar" aria-label="연재 진행률" aria-valuemin="0" aria-valuemax="${progress.goal}" aria-valuenow="${progress.done}"><span style="width:${Math.min(100, progress.pct)}%"></span></div>
-  <p class="progress-note">${progress.done ? `387편의 여정 중 ${fmtNum(progress.done)}편이 이곳에 기록되었습니다. 남은 이야기 ${fmtNum(progress.goal - progress.done)}편.` : '387편의 여정이 이제 막 시작되었습니다. 첫 번째 이야기를 준비하고 있습니다.'}</p>
+  ${progressBar()}
+  <p class="progress-note">${PROGRESS_NOTE}</p>
+</div>`;
+}
+
+/** 첫 화면·목록용 (한 줄로 압축한 진행률) — 실제 등록된 원고 수만 표시 */
+function progressStrip({ note = true, cls = '' } = {}) {
+  return `<div class="progress-strip ${cls}">
+  <div class="ps-row"><p class="ps-label">${PROGRESS_LABEL}</p><p class="ps-figure"><strong>${fmtNum(progress.done)}</strong><span>/ ${fmtNum(progress.goal)}편</span><em>${progress.pct}%</em></p></div>
+  ${progressBar()}
+  ${note ? `<p class="ps-note">${PROGRESS_NOTE}</p>` : ''}
 </div>`;
 }
 
@@ -263,9 +279,8 @@ const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p),
         <a class="btn btn-ghost" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 스레드</a>
       </div>
     </div>
-    <aside class="hero-card reveal" aria-label="연재 현황">
-      <p class="hero-card-label">연재 진행률</p>
-      ${progressBlock({ compact: true })}
+    <aside class="hero-card reveal" aria-label="홈페이지 등록 진행률">
+      ${progressStrip({ cls: 'on-dark' })}
     </aside>
   </div>
 </section>
@@ -350,10 +365,10 @@ ${featured.length ? `<section class="section featured-band">
 
 /* --- 이야기 목록 --- */
 {
-  const body = `${pageHead({ kicker: 'Stories', title: '인생 이야기 387', lead: `001번부터 387번까지, 한 사람의 인생이 한 편씩 쌓여 갑니다. 지금까지 <strong>${fmtNum(real.length)}편</strong>이 기록되었습니다.` })}
+  const body = `${pageHead({ kicker: 'Stories', title: '인생 이야기 387', lead: `001번부터 387번까지, 한 사람의 인생이 한 편씩 쌓여 갑니다. 지금까지 홈페이지에 등록된 이야기는 <strong>${fmtNum(real.length)}편</strong>입니다.` })}
 <section class="section tight">
   <div class="wrap narrow">
-    ${progressBlock({ compact: true })}
+    ${progressStrip()}
     ${stories.length ? `<form class="finder" role="search" action="${u('stories/')}" method="get" data-finder>
       <label class="search-box"><span class="sr-only">제목 또는 본문 검색</span>${ICON.search}<input type="search" name="q" placeholder="제목·본문 검색 (예: 아버지)" autocomplete="off" enterkeyhint="search"></label>
       <div class="filter-row">
@@ -390,23 +405,20 @@ stories.forEach((s, i) => {
   <div class="read-progress" aria-hidden="true"><span></span></div>
   <header class="story-head">
     <div class="wrap narrow">
-      <nav class="crumbs" aria-label="현재 위치"><a href="${u('stories/')}">인생 이야기</a>${s.topics[0] ? ` <span aria-hidden="true">/</span> <a href="${u(`topics/${s.topics[0]}/`)}">${topicOf(s.topics[0]).name}</a>` : ''}</nav>
       <p class="story-number"><span>No.</span>${s.id}</p>
       <h1 class="story-h1">${e(s.title)}</h1>
-      <p class="story-info">${s.date ? `<time datetime="${s.date}">${fmtDate(s.date)}</time>` : ''}<span>읽는 시간 약 ${s.readMin}분</span>${sampleBadge(s)}</p>
-      <div class="story-topics">${topicChips(s)}${s.daughter ? `<a class="chip chip-gold" href="${u('for-my-daughter/')}">딸에게</a>` : ''}</div>
+      <p class="story-info">${s.topics.map((t) => `<a href="${u(`topics/${t}/`)}">${topicOf(t).name}</a>`).join('')}${s.daughter ? `<a class="gold" href="${u('for-my-daughter/')}">딸에게</a>` : ''}${s.date ? `<time datetime="${s.date}">${fmtShort(s.date)}</time>` : ''}<span>약 ${s.readMin}분</span>${sampleBadge(s)}</p>
     </div>
   </header>
   ${img ? `<figure class="story-cover wrap"><img src="${e(img)}" alt="${e(s.title)} 대표 이미지" decoding="async"></figure>` : ''}
   <div class="wrap narrow">
     <div class="reader-tools" role="group" aria-label="읽기 설정">
-      <span class="rt-label">글자 크기</span>
+      <span class="rt-label">글자</span>
       <button type="button" data-size-step="-1" aria-label="글자 작게">가<sup>−</sup></button>
       <button type="button" data-size-step="1" aria-label="글자 크게">가<sup>+</sup></button>
-      <span class="rt-sep" aria-hidden="true"></span>
-      <button type="button" data-font-toggle aria-label="본문 서체 바꾸기">명조/고딕</button>
+      <button type="button" data-font-toggle aria-label="본문 서체 바꾸기 (명조·고딕)">명조/고딕</button>
     </div>
-    ${s.sample ? '<p class="sample-note">이 글은 홈페이지 기능을 확인하기 위한 <strong>테스트용 예시</strong>이며, 작가의 실제 원고가 아닙니다.</p>' : ''}
+    ${s.sample ? '<p class="sample-note"><strong>테스트용 예시</strong> — 작가의 실제 원고가 아닙니다.</p>' : ''}
     <div class="prose">${md(s.body)}</div>
     ${ORNAMENT}
     <div class="story-actions">
@@ -536,10 +548,12 @@ write('404.html', layout({
 <section class="section tight"><div class="wrap narrow">
   <div class="admin-cards">
     <a class="admin-card" href="${u('admin/write/')}"><strong>✍️ 새 이야기 쓰기</strong><span>양식에 입력하면 등록용 파일을 만들어 드립니다.</span></a>
+    <a class="admin-card" href="${u('admin/import/')}"><strong>📚 여러 편 한꺼번에 등록</strong><span>엑셀(CSV)·원고 파일을 미리 검사하고 올리기</span></a>
     <a class="admin-card" href="${ghBase}/tree/${gh.branch}/content/stories" target="_blank" rel="noopener"><strong>📂 원고 폴더 열기</strong><span>GitHub의 content/stories 폴더</span></a>
     <a class="admin-card" href="${ghBase}/actions" target="_blank" rel="noopener"><strong>🚀 배포 상태 보기</strong><span>초록색 ✓ 이면 반영 완료</span></a>
     <a class="admin-card" href="${ghBase}/edit/${gh.branch}/site.config.json" target="_blank" rel="noopener"><strong>⚙️ 사이트 설정</strong><span>테스트 예시 숨기기, 방문자 통계 등</span></a>
   </div>
+  <p class="admin-safe">🔒 <strong>안전 안내</strong> — 이 화면들은 원고 파일을 <em>만들어 주기만</em> 합니다. 실제 게시와 수정은 GitHub 저장소에 쓰기 권한이 있는 계정(운영자)만 할 수 있으며, 다른 사람이 같은 버튼을 눌러도 운영자의 승인 없이는 홈페이지가 바뀌지 않습니다.</p>
   <div class="admin-status">
     <p>실제 이야기 <strong>${real.length}편</strong> · 테스트용 예시 <strong>${sampleCount}편</strong> ${config.showSamples ? '(현재 표시 중 — 공개 전 <code>showSamples</code>를 <code>false</code>로 바꾸세요)' : '(숨김)'} · 다음 추천 번호 <strong>${pad3(nextNum)}</strong> · 마지막 생성 ${BUILD_DATE}</p>
   </div>
@@ -548,7 +562,7 @@ write('404.html', layout({
     <thead><tr><th>번호</th><th>제목</th><th>주제</th><th>작성일</th><th>수정</th></tr></thead>
     <tbody>${stories.map((s) => {
       const editable = s.src.endsWith('.md');
-      const link = editable ? `${ghBase}/edit/${gh.branch}/${s.src.split(path.sep).join('/')}` : `${ghBase}/edit/${gh.branch}/content/stories.csv`;
+      const link = editable ? `${ghBase}/edit/${gh.branch}/${s.src.split(path.sep).join('/')}` : `${ghBase}/blob/${gh.branch}/${s.csv}`;
       return `<tr><td>${s.id}</td><td><a href="${storyUrl(s)}">${e(s.title)}</a>${sampleBadge(s)}</td><td>${s.topics.map((x) => topicOf(x).name).join(', ')}</td><td>${s.date}</td><td><a href="${link}" target="_blank" rel="noopener">GitHub에서 수정</a></td></tr>`;
     }).join('')}</tbody>
   </table></div>
@@ -564,7 +578,7 @@ write('404.html', layout({
     </div>
     <label class="field"><span>제목 <em>필수</em></span><input type="text" name="제목" required maxlength="120" placeholder="예: 아버지의 낡은 구두"></label>
     <fieldset class="field"><legend>주제 분류 <em>하나 이상</em></legend><div class="check-grid">${TOPICS.map((t) => `<label><input type="checkbox" name="주제" value="${t.name}"> ${t.name}</label>`).join('')}</div></fieldset>
-    <label class="field"><span>본문 <em>필수</em></span><textarea name="본문" rows="16" placeholder="스레드에 올린 글을 그대로 붙여 넣으세요.&#10;빈 줄을 넣으면 문단이 나뉩니다."></textarea></label>
+    <label class="field"><span>본문 <em>필수</em> <button type="button" class="mini-btn" data-act="title-from-body">첫 줄을 제목으로</button></span><textarea name="본문" rows="16" placeholder="스레드에 올린 글을 그대로 붙여 넣으세요.&#10;빈 줄을 넣으면 문단이 나뉩니다."></textarea></label>
     <label class="field"><span>한 줄 요약 <small>(선택 · 비우면 본문 앞부분 사용)</small></span><input type="text" name="요약" maxlength="160"></label>
     <label class="field"><span>스레드 원문 주소 <small>(선택)</small></span><input type="url" name="스레드주소" placeholder="https://www.threads.com/@${e(config.threadsHandle)}/post/..."></label>
     <label class="field"><span>대표 이미지 <small>(선택 · images/stories 폴더에 올린 파일 이름)</small></span><input type="text" name="대표이미지" placeholder="images/stories/001.jpg"></label>
@@ -585,6 +599,28 @@ write('404.html', layout({
   <aside class="writer-preview"><p class="kicker">미리보기</p><div class="preview-paper"><p class="story-number"><span>No.</span><b data-pv="no">000</b></p><h2 class="story-h1" data-pv="title">제목</h2><div class="prose" data-pv="body"></div></div>
   <details class="raw"><summary>만들어질 파일 내용 보기</summary><pre data-pv="raw"></pre></details></aside>
 </div></section>`;
+  const importBody = `${pageHead({ kicker: 'Admin · Import', title: '여러 편 한꺼번에 등록', lead: '엑셀·구글 시트로 정리한 원고(CSV)나 원고 파일(.md) 여러 개를 올리기 전에 먼저 검사합니다. 파일은 이 기기 안에서만 열리며 어디에도 전송되지 않습니다.' })}
+<section class="section tight"><div class="wrap narrow" data-importer data-goal="${config.goal}" data-github="${e(JSON.stringify(gh))}" data-used="${[...realNumbers].join(',')}">
+  <ol class="steps">
+    <li><strong>파일 고르기</strong> — CSV 파일 또는 원고 파일(.md)을 여러 개 한꺼번에 고르세요. <a href="${ghBase}/raw/${gh.branch}/content/stories-template.csv">CSV 양식 내려받기</a></li>
+    <li><strong>검사 결과 확인</strong> — ❌ 표시가 있으면 원본을 고친 뒤 다시 고르세요. ✅ 만 등록됩니다.</li>
+    <li><strong>올리기</strong> — 아래 두 방법 중 하나를 고르세요.</li>
+  </ol>
+  <label class="field"><span>파일 고르기 <small>(.csv, .md 여러 개 가능)</small></span><input type="file" accept=".csv,.md,.txt,text/csv,text/markdown" multiple></label>
+  <details class="paste-box"><summary>또는 CSV 내용을 직접 붙여넣기</summary><label class="field"><textarea rows="6" placeholder="번호,제목,주제,작성일,공개,본문&#10;12,아버지의 구두,가족과 사랑,2026-12-06,예,본문…"></textarea></label><button type="button" class="btn btn-line" data-check>검사하기</button></details>
+  <p class="import-summary" data-summary aria-live="polite"></p>
+  <div data-result></div>
+  <div class="import-actions" data-actions hidden>
+    <div class="import-way"><h2>방법 1 · CSV 파일 그대로 올리기 <small>(많은 양을 한 번에, 추천)</small></h2>
+      <p>① 검사된 CSV를 내려받고 → ② GitHub 업로드 화면에서 그 파일을 끌어다 놓거나 <em>choose your files</em> 로 고른 뒤 → ③ <strong>Commit changes</strong>.</p>
+      <div class="writer-steps"><button type="button" class="btn btn-gold" data-csv>① 검사된 CSV 내려받기</button><a class="btn btn-green" data-upload="content/csv" target="_blank" rel="noopener">② GitHub 업로드 화면 열기</a></div></div>
+    <div class="import-way"><h2>방법 2 · 한 편씩 원고 파일로 나눠 올리기 <small>(나중에 한 편씩 고치기 편함)</small></h2>
+      <p>① ZIP을 내려받아 압축을 풀고 → ② 나온 <code>001.md</code> 같은 파일들을 모두 골라 GitHub 업로드 화면에 끌어다 놓은 뒤 → ③ <strong>Commit changes</strong>.</p>
+      <div class="writer-steps"><button type="button" class="btn btn-gold" data-zip>① 원고 파일 묶음(ZIP) 내려받기</button><a class="btn btn-green" data-upload="content/stories" target="_blank" rel="noopener">② GitHub 업로드 화면 열기</a></div></div>
+  </div>
+</div></section>`;
+  write('admin/import/index.html', layout({ title: '여러 편 한꺼번에 등록', pathName: 'admin/import/', body: importBody, noindex: true }).replace('</body>', `<script type="module" src="${u('assets/js/importer.js')}?v=${ASSET_V}"></script>\n</body>`));
+
   write('admin/write/index.html', layout({ title: '새 이야기 쓰기', pathName: 'admin/write/', body: writeBody, noindex: true, scripts: [] }).replace('</body>', `<script type="module" src="${u('assets/js/writer.js')}?v=${ASSET_V}"></script>\n</body>`));
 }
 

@@ -112,6 +112,17 @@ ${d.본문}
 
   root.querySelectorAll('[data-act]').forEach((btn) => btn.addEventListener('click', async () => {
     const act = btn.dataset.act;
+    if (act === 'title-from-body') {
+      const f = form.elements;
+      const lines = f['본문'].value.replace(/\r\n?/g, '\n').split('\n');
+      const i = lines.findIndex((l) => l.trim());
+      if (i < 0) { say('본문을 먼저 붙여 넣어 주세요.'); return; }
+      f['제목'].value = lines[i].replace(/^#+\s*/, '').trim().slice(0, 120);
+      lines.splice(i, 1);
+      f['본문'].value = lines.join('\n').replace(/^\n+/, '');
+      refresh(); say('본문 첫 줄을 제목으로 옮겼습니다.', true);
+      return;
+    }
     if (act === 'reset') {
       if (!confirm('입력한 내용을 모두 지우고 새로 쓸까요?')) return;
       try { localStorage.removeItem(KEY); } catch (_) {}

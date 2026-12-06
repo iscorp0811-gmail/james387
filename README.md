@@ -20,6 +20,7 @@ content/
   stories/        ← 실제 원고 (001.md, 002.md …) · _새글-양식.md 를 복사해서 쓰세요
   samples/        ← 테스트용 예시 글 (공개 전 삭제 또는 showSamples:false)
   pages/          ← 작가 소개(about) · 딸에게(daughter) · 전자책(books) 페이지 글
+  csv/            ← 엑셀(CSV)로 여러 편을 한꺼번에 올리는 폴더 (묶음마다 파일 하나)
   stories-template.csv ← 엑셀로 관리하고 싶을 때 쓰는 양식
 images/stories/   ← 이야기 대표 이미지
 site.config.json  ← 사이트 설정 (제목, 스레드 주소, 예시 표시, 방문자 통계 등)
@@ -39,7 +40,7 @@ tools/            ← 홈페이지 생성기·검사 도구 (외부 라이브러
 | ABOUT JAMES 작가 소개 | `/james387/about/` |
 | BOOKS 전자책 | `/james387/books/` |
 | THREADS 스레드 | https://www.threads.com/@jamescho8871 |
-| 운영자 도구 (검색 비노출) | `/james387/admin/` · 새 글 쓰기 `/james387/admin/write/` |
+| 운영자 도구 (검색 비노출) | `/james387/admin/` · 새 글 쓰기 `/james387/admin/write/` · 일괄 등록 `/james387/admin/import/` |
 
 ## 개발자용 명령 (선택)
 
