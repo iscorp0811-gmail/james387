@@ -104,4 +104,25 @@
       nativeBtn.addEventListener('click', function () { navigator.share({ title: title, url: url }).catch(function () {}); });
     }
   });
+
+  /* ---------- 언어 선택(지구본) : 바깥을 누르거나 Esc 로 닫기, 메뉴와 동시에 열리지 않게 ---------- */
+  var ls = document.querySelector('.lang-switch');
+  if (ls) {
+    document.addEventListener('click', function (ev) { if (ls.open && !ls.contains(ev.target)) ls.open = false; });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ls.open) { ls.open = false; ls.querySelector('summary').focus(); } });
+    ls.addEventListener('toggle', function () { if (ls.open && body.classList.contains('nav-open') && menuBtn) menuBtn.click(); });
+  }
+
+  /* ---------- 번역 준비 중 안내: 보던 한국어 페이지로 돌아가는 링크 ---------- */
+  var fromLink = document.querySelector('[data-from-link]');
+  if (fromLink) {
+    var from = null;
+    try { from = new URLSearchParams(location.search).get('from'); } catch (_) {}
+    // 홈페이지 안의 정해진 주소만 허용합니다(다른 사이트로 보내는 주소는 무시).
+    if (from && /^(stories\/(\d{3}\/)?|topics\/([a-z]+\/)?|about\/|for-my-daughter\/|books\/)$/.test(from)) {
+      fromLink.href = fromLink.getAttribute('data-base') + from;
+      var pp = document.querySelector('[data-pending-page]');
+      if (pp) pp.hidden = false;
+    }
+  }
 })();

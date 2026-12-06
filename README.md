@@ -59,3 +59,11 @@ node tools/csv-to-md.mjs 파일.csv   # CSV → 원고 파일 변환
 - 디자인 그래픽(로고, 원고지, 책 표지, 대표 이미지)은 이 프로젝트에서 직접 제작했습니다.
 - 글꼴: Pretendard(SIL OFL 1.1, 사이트에 포함), Noto Serif KR · Cormorant Garamond(SIL OFL 1.1, Google Fonts).
 - 방문자 개인정보를 수집하지 않으며, 결제 기능이 없습니다. 읽기 설정(글자 크기)과 작성 중인 원고는 방문자 기기에만 저장됩니다.
+
+## V4 — 다국어 기반 (2026-12-06)
+
+- 한국어(기본) + 영어·일본어·인도네시아어·스페인어·타갈로그어 주소 구조: `/james387/en/` 등 — 지금은 모두 **준비 중**(검색 제외)
+- 번역 원고: `content/translations/<언어>/`, 메뉴 문구: `i18n/<언어>.json`, 언어 공개 스위치: `site.config.json` → `languages`
+- 운영자 화면: `/admin/translations/` (번역 상태·양식·비교), 내보내기: `node tools/export.mjs` 또는 Actions “원문·번역 내보내기”
+- 원고 묶음 점검: `node tools/check-stories.mjs 130`
+- 설명서: `docs/다국어-구조-설명서.md`, `docs/운영자-사용설명서.md` 11장, 검사 결과: `docs/V4-검사-보고서.md`

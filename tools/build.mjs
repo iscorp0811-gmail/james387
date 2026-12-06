@@ -5,9 +5,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderMarkdown, escapeHtml as e } from '../assets/js/markdown.js';
+import { renderMarkdown, toPlainText, escapeHtml as e } from '../assets/js/markdown.js';
 import { loadStories, parseFrontMatter, mapKeys, parseBool, TOPICS, pad3 } from './lib/content.mjs';
 import { decodeText, csvToObjects } from './lib/csv.mjs';
+import { loadTranslations, loadUi, hashSource, LANGS, FOREIGN, T_PAGES } from './lib/i18n.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
@@ -30,13 +31,37 @@ if (errors.length) {
 const real = stories.filter((s) => !s.sample);
 const sampleCount = stories.length - real.length;
 console.log(`✅ 원고 검사 완료: 실제 이야기 ${real.length}편, 테스트용 예시 ${sampleCount}편`);
+
+/* ---------------- 번역 원고 읽기 (한국어가 기준) ---------------- */
+const KO_PAGES = {};
+for (const [key, file] of Object.entries({ about: 'about', daughter: 'daughter', books: 'books' })) {
+  const f = path.join(ROOT, 'content/pages', file + '.md');
+  if (!fs.existsSync(f)) { KO_PAGES[key] = { title: '', subtitle: '', body: '' }; continue; }
+  const { data, body } = parseFrontMatter(fs.readFileSync(f, 'utf8'));
+  const m = mapKeys(data);
+  KO_PAGES[key] = { title: m.title || '', subtitle: m.subtitle || '', body };
+}
+const UI = loadUi(ROOT);
+const TR = loadTranslations(ROOT, config, stories.filter((s) => s.published !== false), KO_PAGES);
+for (const c of FOREIGN) {
+  if (TR.byLang[c].public && !UI[c]) TR.errors.push(`${c} 언어를 공개하려면 i18n/${c}.json 이 필요합니다.`);
+  else if (TR.byLang[c].public && String(UI[c]['상태'] || '').replace(/\s+/g, '') !== '검토완료') TR.errors.push(`${c} 언어를 공개하려면 i18n/${c}.json 의 "상태"가 "검토완료"여야 합니다. (메뉴·고정 문구 검토 먼저)`);
+}
+for (const w of TR.warnings) console.warn('⚠️  ' + w);
+if (TR.errors.length) {
+  console.error('\n❌ 번역 원고에 고쳐야 할 부분이 있습니다:\n' + TR.errors.map((x) => ' - ' + x).join('\n'));
+  process.exit(1);
+}
+const LIVE = FOREIGN.filter((c) => TR.byLang[c].public);
+console.log(`🌏 다국어: 공개 언어 ${LIVE.length ? LIVE.join(', ') : '없음(모두 준비 중)'} · 번역 원고 ${FOREIGN.map((c) => `${c} ${TR.byLang[c].stories.size + Object.keys(TR.byLang[c].pages).length}`).join(' / ')}`);
 if (CHECK_ONLY) process.exit(0);
 
 /* ---------------- 공통 도구 ---------------- */
 const u = (p = '') => BASE + String(p).replace(/^\/+/, '');
 const abs = (p = '') => ORIGIN + u(p);
 const resolveAsset = (p) => (!p ? '' : /^(https?:)?\/\//i.test(p) || p.startsWith('#') || p.startsWith('mailto:') ? p : u(p.replace(/^\.?\//, '')));
-const md = (src) => renderMarkdown(src, { resolveUrl: resolveAsset });
+const md = (src, o = {}) => renderMarkdown(src, { resolveUrl: resolveAsset, ...o });
+const mdPage = (p) => md(p.body, { paragraphs: !!p.paragraphs });
 const topicOf = (slug) => TOPICS.find((t) => t.slug === slug);
 const fmtDate = (d) => {
   if (!d) return '';
@@ -70,11 +95,48 @@ function readPage(name) {
   if (!fs.existsSync(file)) return { title: '', subtitle: '', body: '' };
   const { data, body } = parseFrontMatter(fs.readFileSync(file, 'utf8'));
   const m = mapKeys(data);
-  return { title: m.title || '', subtitle: m.subtitle || '', body };
+  const brk = String(data['줄바꿈'] ?? data.breaks ?? '').trim();
+  return { title: m.title || '', subtitle: m.subtitle || '', body, paragraphs: /^(문단|paragraphs?)$/i.test(brk) };
+}
+
+/* ---------------- 다국어 주소 연결 ---------------- */
+// 한국어 주소(pathName)에 대응하는 외국어 주소. 공개된 번역이 없으면 '' 를 돌려줍니다.
+function foreignPath(lang, koPath) {
+  const L = TR.byLang[lang];
+  if (!L || !L.public) return '';
+  if (koPath === '' || koPath === 'stories/') return `${lang}/${koPath}`;
+  const m = koPath.match(/^stories\/(\d{3})\/$/);
+  if (m) { const t = L.stories.get(Number(m[1])); return t && t.visible ? `${lang}/${koPath}` : ''; }
+  const key = Object.entries(T_PAGES).find(([, v]) => v === koPath)?.[0];
+  if (key) { const t = L.pages[key]; return t && t.visible ? `${lang}/${koPath}` : ''; }
+  return '';
+}
+// 번역이 아직 없을 때 보낼 안내 페이지 (원래 보던 한국어 주소를 ?from= 으로 함께 넘깁니다)
+const pendingHref = (lang, koPath) => `${u(TR.byLang[lang].public ? `${lang}/pending/` : `${lang}/`)}${koPath ? `?from=${encodeURIComponent(koPath)}` : ''}`;
+const KO_UI = { skip: '본문 바로가기', menu: '메뉴', mainNav: '주 메뉴', brandSub: '인생 이야기', language: '언어 선택', soon: '준비 중' };
+
+function langSwitch(cur, koPath, t) {
+  const items = LANGS.map((L) => {
+    let href; let ready = true;
+    if (L.code === 'ko') href = u(koPath);
+    else { const fp = foreignPath(L.code, koPath); ready = !!fp; href = fp ? u(fp) : pendingHref(L.code, koPath); }
+    const isCur = L.code === cur;
+    return `<li><a href="${href}" lang="${L.html}" hreflang="${L.html}"${isCur ? ' aria-current="true"' : ''}${ready ? '' : ' data-pending'}><span class="ls-name">${L.name}</span>${!ready ? `<span class="ls-soon">${e(cur === 'ko' ? KO_UI.soon : (t && t.soon) || 'Soon')}</span>` : ''}</a></li>`;
+  }).join('');
+  const label = cur === 'ko' ? KO_UI.language : (t && t.language) || 'Language';
+  return `<details class="lang-switch"><summary aria-label="${e(label)} — Language">${ICON.globe}<span class="ls-cur">${langInfoOf(cur).short}</span></summary><ul class="ls-list" role="list">${items}</ul></details>`;
+}
+const langInfoOf = (c) => LANGS.find((l) => l.code === c);
+function hreflangTags(koPath) {
+  const vers = [{ hl: 'ko', href: abs(koPath) }];
+  for (const c of FOREIGN) { const fp = foreignPath(c, koPath); if (fp) vers.push({ hl: langInfoOf(c).html, href: abs(fp) }); }
+  if (vers.length < 2) return '';
+  return [...vers.map((v) => `<link rel="alternate" hreflang="${v.hl}" href="${e(v.href)}">`), `<link rel="alternate" hreflang="x-default" href="${e(abs(koPath))}">`].join('\n');
 }
 
 /* ---------------- 장식 그래픽 (직접 제작한 SVG) ---------------- */
 const ICON = {
+  globe: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9M12 3C9.4 5.6 8.1 8.6 8.1 12s1.3 6.4 3.9 9"/></g></svg>',
   threads: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M12.2 22h-.01c-3.1-.02-5.47-1.04-7.06-3.04C3.72 17.18 3 14.7 2.97 12c.03-2.7.75-5.18 2.16-6.96C6.72 3.04 9.1 2.02 12.19 2h.01c2.37.02 4.36.63 5.9 1.82 1.46 1.12 2.48 2.71 3.04 4.73l-1.76.49c-.95-3.42-3.37-5.17-7.18-5.2-2.52.02-4.43.81-5.67 2.36C5.36 7.65 4.77 9.68 4.75 12c.02 2.32.61 4.35 1.78 5.8 1.24 1.55 3.15 2.34 5.67 2.36 2.27-.02 3.77-.55 5.01-1.78 1.42-1.4 1.4-3.13.94-4.18-.26-.62-.75-1.13-1.41-1.52-.16 1.17-.53 2.12-1.1 2.84-.76.96-1.84 1.48-3.21 1.56-1.04.06-2.04-.19-2.81-.69-.92-.6-1.45-1.5-1.51-2.55-.11-2.08 1.53-3.57 4.1-3.72.91-.05 1.76-.01 2.55.12-.1-.64-.32-1.14-.64-1.5-.45-.51-1.15-.77-2.07-.78h-.03c-.74 0-1.74.2-2.38 1.16L6.1 8.6c.85-1.27 2.24-1.97 3.9-1.97h.04c2.79.02 4.45 1.73 4.62 4.71.1.04.19.08.28.12 1.31.62 2.27 1.55 2.77 2.7.7 1.6.77 4.22-1.36 6.31-1.63 1.6-3.6 2.32-6.4 2.34Zm.9-9.74c-.21 0-.42 0-.64.02-1.6.09-2.6.82-2.54 1.87.06 1.1 1.27 1.6 2.43 1.54 1.07-.06 2.46-.48 2.69-3.23a9.2 9.2 0 0 0-1.94-.2Z"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
   share: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
@@ -103,32 +165,38 @@ function analyticsTags() {
   return s;
 }
 
-function layout({ title, description, pathName, body, section = '', ogType = 'website', jsonLd = null, noindex = false, image = '', scripts = [] }) {
-  const fullTitle = title ? `${title} | ${config.title}` : `${config.title} — ${config.sloganKo}`;
-  const desc = description || config.description;
+function layout({ title, description, pathName, body, section = '', ogType = 'website', jsonLd = null, noindex = false, image = '', scripts = [], lang = 'ko', t = null, koPath = null, nav: navOverride = null, footer = null }) {
+  const isKo = lang === 'ko';
+  const LI = langInfoOf(lang);
+  const T = isKo ? KO_UI : t;
+  const siteName = isKo ? config.title : t.siteTitle;
+  const kp = koPath ?? pathName;
+  const fullTitle = title ? `${title} | ${siteName}` : (isKo ? `${config.title} — ${config.sloganKo}` : `${t.siteTitle} — ${t.tagline}`);
+  const desc = description || (isKo ? config.description : t.description);
   const canonical = abs(pathName);
   const ogImage = image ? (/^https?:/i.test(image) ? image : ORIGIN + resolveAsset(image)) : abs('assets/img/og-image.png');
-  const nav = NAV.map((n) => `<li><a href="${u(n.href)}"${n.key === section ? ' aria-current="page"' : ''}><span class="ko">${n.ko}</span><span class="en">${n.en}</span></a></li>`).join('');
+  const nav = navOverride !== null ? navOverride : NAV.map((n) => `<li><a href="${u(n.href)}"${n.key === section ? ' aria-current="page"' : ''}><span class="ko">${n.ko}</span><span class="en">${n.en}</span></a></li>`).join('');
   return `<!DOCTYPE html>
-<html lang="ko">
+<html lang="${LI.html}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${e(fullTitle)}</title>
 <meta name="description" content="${e(desc)}">
 <link rel="canonical" href="${e(canonical)}">
+${noindex ? '' : hreflangTags(kp)}
 ${noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
 <meta name="author" content="${e(config.author)}">
 <meta name="theme-color" content="#1d3a2f">
 <meta property="og:type" content="${ogType}">
-<meta property="og:site_name" content="${e(config.title)}">
-<meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="${e(title || config.title)}">
+<meta property="og:site_name" content="${e(siteName)}">
+<meta property="og:locale" content="${LI.og}">
+<meta property="og:title" content="${e(title || siteName)}">
 <meta property="og:description" content="${e(desc)}">
 <meta property="og:url" content="${e(canonical)}">
 <meta property="og:image" content="${e(ogImage)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${e(title || config.title)}">
+<meta name="twitter:title" content="${e(title || siteName)}">
 <meta name="twitter:description" content="${e(desc)}">
 <meta name="twitter:image" content="${e(ogImage)}">
 ${config.searchConsoleVerification ? `<meta name="google-site-verification" content="${e(config.searchConsoleVerification)}">` : ''}
@@ -140,22 +208,26 @@ ${config.naverSiteVerification ? `<meta name="naver-site-verification" content="
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${u('assets/fonts/pretendard/pretendardvariable-dynamic-subset.css')}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;600;700&display=swap">
+${lang === 'ja' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap">' : ''}
 <link rel="stylesheet" href="${u('assets/css/style.css')}?v=${ASSET_V}">
 <script>document.documentElement.className+=' js';try{var p=JSON.parse(localStorage.getItem('j387-reader')||'{}'),d=document.documentElement;if(p.size)d.setAttribute('data-size',p.size);if(p.font)d.setAttribute('data-font',p.font)}catch(_){}</script>
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 ${analyticsTags()}
 </head>
 <body data-section="${section}">
-<a class="skip" href="#main">본문 바로가기</a>
+<a class="skip" href="#main">${e(T.skip)}</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="${u('')}" aria-label="${e(config.title)} 홈">
+    <a class="brand" href="${u(isKo ? '' : `${lang}/`)}" aria-label="${e(siteName)}">
       <span class="brand-mark">J<span>387</span></span>
-      <span class="brand-text"><strong>JAMES 387</strong><small>인생 이야기</small></span>
+      <span class="brand-text"><strong>JAMES 387</strong><small>${e(T.brandSub)}</small></span>
     </a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span class="label">메뉴</span></button>
-    <nav id="site-nav" class="site-nav" aria-label="주 메뉴">
-      <ul>${nav}<li class="nav-threads"><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener"><span class="ko">스레드 ${ICON.ext}</span><span class="en">Threads</span></a></li></ul>
+    <div class="header-tools">
+    ${langSwitch(lang, kp, t)}
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span class="label">${e(T.menu)}</span></button>
+    </div>
+    <nav id="site-nav" class="site-nav" aria-label="${e(T.mainNav)}">
+      <ul>${nav}<li class="nav-threads"><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener"><span class="ko">${isKo ? '스레드' : 'Threads'} ${ICON.ext}</span><span class="en">Threads</span></a></li></ul>
     </nav>
   </div>
 </header>
@@ -163,7 +235,7 @@ ${analyticsTags()}
 ${body}
 </main>
 <footer class="site-footer">
-  <div class="wrap footer-inner">
+  ${footer || `<div class="wrap footer-inner">
     <div class="footer-brand">
       <p class="footer-title">JAMES의 인생 이야기 <em>387</em></p>
       <p class="footer-slogan"><span>${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
@@ -174,7 +246,7 @@ ${body}
       <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a></li>
     </ul>
     <p class="copyright">© ${YEAR} ${e(config.author)}. 이 홈페이지의 모든 글은 작가의 저작물이며, 무단 전재와 복제를 금합니다. 공유는 링크로 해 주세요.</p>
-  </div>
+  </div>`}
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
 <script src="${u('assets/js/main.js')}?v=${ASSET_V}" defer></script>
@@ -547,7 +619,7 @@ stories.forEach((s, i) => {
   const list = stories.filter((s) => s.daughter);
   const body = `${pageHead({ kicker: 'For My Daughter', title: e(p.title || '딸에게 전하는 이야기'), lead: e(p.subtitle), cls: 'head-letter' })}
 <section class="section tight"><div class="wrap narrow">
-  <article class="letter-paper reveal" aria-label="${e(p.title || '딸에게 전하는 이야기')}"><div class="prose letter-prose signed">${md(p.body)}</div></article>
+  <article class="letter-paper reveal" aria-label="${e(p.title || '딸에게 전하는 이야기')}"><div class="prose letter-prose signed">${mdPage(p)}</div></article>
   <h2 class="list-h">딸에게 남기는 이야기 <small>${list.length}편</small></h2>
   ${list.length ? storyList(list) : '<div class="empty"><p>딸에게 전하는 첫 이야기를 정성껏 준비하고 있습니다.</p></div>'}
 </div></section>`;
@@ -569,7 +641,7 @@ stories.forEach((s, i) => {
     ${(config.coreValues || []).length ? `<span class="values">${config.coreValues.map((v) => `<span>${e(v)}</span>`).join('')}</span>` : ''}
     <a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a>
   </figcaption></figure>
-  <div class="prose about-prose signed">${md(p.body)}</div>
+  <div class="prose about-prose signed">${mdPage(p)}</div>
 </div></section>`;
   write('about/index.html', layout({ title: p.title || '작가 소개', description: `${config.author} — ${p.subtitle || config.brandMessage} ${config.motto || ''}`.trim(), pathName: 'about/', body, section: 'about', image: PHOTO ? PHOTO.og : '', jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personLd } }));
   addSitemap('about/', BUILD_DATE, '0.6');
@@ -590,7 +662,7 @@ stories.forEach((s, i) => {
   const body = `${pageHead({ kicker: 'Books', title: e(p.title || '전자책'), lead: e(p.subtitle) })}
 <section class="section tight"><div class="wrap narrow">
   <div class="book-shelf">${shelf}</div>
-  <div class="prose signed">${md(p.body)}</div>
+  <div class="prose signed">${mdPage(p)}</div>
   <div class="center-actions"><a class="btn btn-green" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 출간 소식은 스레드에서</a></div>
 </div></section>`;
   write('books/index.html', layout({ title: p.title || '전자책', description: `${p.subtitle || 'JAMES의 인생 이야기 387 전자책 출간 준비 공간입니다.'} 현재 출간 준비 중입니다.`, pathName: 'books/', body, section: 'books' }));
@@ -614,6 +686,7 @@ write('404.html', layout({
   <div class="admin-cards">
     <a class="admin-card" href="${u('admin/write/')}"><strong>✍️ 새 이야기 쓰기</strong><span>양식에 입력하면 등록용 파일을 만들어 드립니다.</span></a>
     <a class="admin-card" href="${u('admin/import/')}"><strong>📚 여러 편 한꺼번에 등록</strong><span>엑셀(CSV)·원고 파일을 미리 검사하고 올리기</span></a>
+    <a class="admin-card" href="${u('admin/translations/')}"><strong>🌏 번역 현황 · 도구</strong><span>언어별 번역 상태, 번역 양식, 원문·번역 비교</span></a>
     <a class="admin-card" href="${ghBase}/tree/${gh.branch}/content/stories" target="_blank" rel="noopener"><strong>📂 원고 폴더 열기</strong><span>GitHub의 content/stories 폴더</span></a>
     <a class="admin-card" href="${ghBase}/actions" target="_blank" rel="noopener"><strong>🚀 배포 상태 보기</strong><span>초록색 ✓ 이면 반영 완료</span></a>
     <a class="admin-card" href="${ghBase}/edit/${gh.branch}/site.config.json" target="_blank" rel="noopener"><strong>⚙️ 사이트 설정</strong><span>테스트 예시 숨기기, 방문자 통계 등</span></a>
@@ -674,7 +747,7 @@ write('404.html', layout({
   <details class="raw"><summary>만들어질 파일 내용 보기</summary><pre data-pv="raw"></pre></details></aside>
 </div></section>`;
   const importBody = `${pageHead({ kicker: 'Admin · Import', title: '여러 편 한꺼번에 등록', lead: '엑셀·구글 시트로 정리한 원고(CSV)나 원고 파일(.md) 여러 개를 올리기 전에 먼저 검사합니다. 파일은 이 기기 안에서만 열리며 어디에도 전송되지 않습니다.' })}
-<section class="section tight"><div class="wrap narrow" data-importer data-goal="${config.goal}" data-github="${e(JSON.stringify(gh))}" data-used="${[...realNumbers].join(',')}">
+<section class="section tight"><div class="wrap narrow" data-importer data-goal="${config.goal}" data-handle="${e(config.threadsHandle)}" data-github="${e(JSON.stringify(gh))}" data-used="${[...realNumbers].join(',')}">
   <ol class="steps">
     <li><strong>파일 고르기</strong> — CSV 파일 또는 원고 파일(.md)을 여러 개 한꺼번에 고르세요. <a href="${u('admin/templates/원고-일괄등록-양식.csv')}" download>빈 CSV 양식</a> · <a href="${u('admin/templates/원고-일괄등록-예시.csv')}" download>예시 CSV</a> · <a href="${u('admin/templates/입력-항목-설명서.md')}" download>항목 설명서</a></li>
     <li><strong>검사 결과 확인</strong> — ❌ 표시가 있으면 원본을 고친 뒤 다시 고르세요. ✅ 만 등록됩니다.</li>
@@ -683,6 +756,10 @@ write('404.html', layout({
   <label class="field"><span>파일 고르기 <small>(.csv, .md 여러 개 가능)</small></span><input type="file" accept=".csv,.md,.txt,text/csv,text/markdown" multiple></label>
   <details class="paste-box"><summary>또는 CSV 내용을 직접 붙여넣기</summary><label class="field"><textarea rows="6" placeholder="번호,제목,주제,작성일,공개,본문&#10;12,아버지의 구두,가족과 사랑,2026-12-06,예,본문…"></textarea></label><button type="button" class="btn btn-line" data-check>검사하기</button></details>
   <p class="import-summary" data-summary aria-live="polite"></p>
+  <details class="audit-box" data-audit-box hidden open><summary>묶음 전체 점검 — 빠진 번호 · 작성일 · 스레드 주소 · 개인정보</summary>
+    <label class="audit-range">점검할 번호 범위: 001 ~ <input type="number" name="expected" value="130" min="1" max="${config.goal}" inputmode="numeric"> 번</label>
+    <ul class="audit-list" data-audit></ul>
+  </details>
   <div data-result></div>
   <div class="import-actions" data-actions hidden>
     <div class="import-way"><h2>방법 1 · CSV 파일 그대로 올리기 <small>(많은 양을 한 번에, 추천)</small></h2>
@@ -698,10 +775,13 @@ write('404.html', layout({
   write('admin/write/index.html', layout({ title: '새 이야기 쓰기', pathName: 'admin/write/', body: writeBody, noindex: true, scripts: [] }).replace('</body>', `<script type="module" src="${u('assets/js/writer.js')}?v=${ASSET_V}"></script>\n</body>`));
 }
 
+buildForeign();
+buildTranslationAdmin();
+
 /* --- 데이터 파일 (검색·향후 확장용) --- */
 write('data/stories.json', JSON.stringify({
   generated: BUILD_DATE, goal: config.goal, published: real.length,
-  stories: stories.map((s) => ({ number: s.number, id: s.id, title: s.title, topics: s.topics, date: s.date, excerpt: s.excerpt, url: abs(`stories/${s.id}/`), threads: s.threads, featured: s.featured, daughter: s.daughter, sample: s.sample })),
+  stories: stories.map((s) => ({ number: s.number, id: s.id, title: s.title, topics: s.topics, date: s.date, excerpt: s.excerpt, url: abs(`stories/${s.id}/`), threads: s.threads, featured: s.featured, daughter: s.daughter, sample: s.sample, translations: FOREIGN.filter((c) => foreignPath(c, `stories/${s.id}/`)) })),
 }));
 write('data/search.json', JSON.stringify(stories.map((s) => ({ n: s.number, t: s.plain }))));
 
@@ -717,7 +797,7 @@ Allow: ${BASE}
 Disallow: ${BASE}admin/
 
 Sitemap: ${abs('sitemap.xml')}
-`);
+${LIVE.map((c) => `Sitemap: ${abs(`sitemap-${c}.xml`)}\n`).join('')}`);
 write('site.webmanifest', JSON.stringify({
   name: config.title, short_name: config.brand, lang: 'ko', start_url: BASE, scope: BASE, display: 'standalone',
   background_color: '#f5efe3', theme_color: '#1d3a2f',
@@ -725,3 +805,257 @@ write('site.webmanifest', JSON.stringify({
 }, null, 2));
 
 console.log(`🏠 홈페이지 생성 완료 → _site/ (이야기 페이지 ${stories.length}개, 사이트맵 주소 ${sitemap.length}개)`);
+
+/* ================================================================
+   V4 — 외국어 페이지 (en · ja · id · es · tl)
+   · 언어가 공개(site.config.json languages.<언어>.public = true)되기 전에는
+     "준비 중" 안내 페이지만 만들고 검색엔진에서 제외(noindex)합니다.
+   · 공개된 언어에서도 "상태: 공개"인 번역만 화면에 나옵니다.
+   ================================================================ */
+function foreignExcerpt(tr) {
+  if (tr.summary) return tr.summary;
+  const plain = toPlainText(tr.body).replace(/\s+/g, ' ').trim();
+  return plain.length > 110 ? plain.slice(0, 108) + '…' : plain;
+}
+function fRow(lang, tr) {
+  return `<li class="story-row reveal" data-n="${tr.number}"><a class="story-link" href="${u(`${lang}/stories/${tr.id}/`)}"><span class="story-no" aria-hidden="true">${tr.id}</span><span class="story-main"><h3 class="story-title">${e(tr.title)}</h3><span class="story-excerpt">${e(foreignExcerpt(tr))}</span></span></a></li>`;
+}
+
+function foreignChrome(lang, t, section) {
+  const L = TR.byLang[lang];
+  // 언어가 아직 공개되지 않았으면 그 언어의 목록·페이지가 없으므로 메뉴에 넣지 않습니다.
+  const items = !L.public ? [{ key: 'home', href: `${lang}/`, label: t.nav.home }] : [
+    { key: 'home', href: `${lang}/`, label: t.nav.home },
+    { key: 'stories', href: `${lang}/stories/`, label: t.nav.stories },
+    ...Object.entries(T_PAGES).filter(([k]) => L.pages[k] && L.pages[k].visible).map(([k, v]) => ({ key: k, href: `${lang}/${v}`, label: t.nav[k] })),
+  ];
+  const nav = items.map((n) => `<li><a href="${u(n.href)}"${n.key === section ? ' aria-current="page"' : ''}><span class="ko">${e(n.label)}</span></a></li>`).join('');
+  const footer = `<div class="wrap footer-inner">
+    <div class="footer-brand">
+      <p class="footer-title">${e(t.siteTitle)}</p>
+      <p class="footer-slogan"><span>${e(config.sloganEn)}</span>${t.tagline !== config.sloganEn ? `<span>${e(t.tagline)}</span>` : ''}</p>
+    </div>
+    <ul class="footer-links">
+      ${items.slice(1).map((n) => `<li><a href="${u(n.href)}">${e(n.label)}</a></li>`).join('')}
+      <li><a href="${u('')}" lang="ko" hreflang="ko">한국어 · ${e(t.koreanHome)}</a></li>
+      <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a></li>
+    </ul>
+    <p class="copyright">${e(t.copyright.replace('{year}', YEAR))}</p>
+  </div>`;
+  return { nav, footer };
+}
+
+function pendingBody(lang, t) {
+  const Li = langInfoOf(lang);
+  return `${pageHead({ kicker: e(Li.name), title: e(t.pendingTitle), lead: e(t.pendingBody), cls: 'head-pending' })}
+<section class="section tight"><div class="wrap narrow pending-box">
+  <p class="pending-page" data-pending-page hidden>${e(t.pendingPage)}</p>
+  <p class="pending-ko" lang="ko">${Li.ko}판은 준비 중입니다. 검토를 마친 번역만 이곳에 공개합니다.</p>
+  <blockquote class="pending-motto" lang="ko"><p>${e(config.motto)}</p></blockquote>
+  <div class="center-actions">
+    <a class="btn btn-green" data-from-link data-base="${BASE}" href="${u('')}" hreflang="ko">${e(t.readOriginal)} ${ICON.arrowR}</a>
+    <a class="btn btn-line" href="${u('')}" hreflang="ko">${e(t.koreanHome)}</a>
+  </div>
+</div></section>`;
+}
+
+function buildForeign() {
+  for (const lang of FOREIGN) {
+    const t = UI[lang] || UI.en;
+    if (!t) continue;
+    const L = TR.byLang[lang];
+    const chrome = foreignChrome(lang, t, '');
+    const common = { lang, t, nav: L.public ? chrome.nav : '', footer: chrome.footer };
+    const pend = (pathName) => layout({ ...common, title: t.pendingTitle, description: t.pendingBody, pathName, koPath: '', body: pendingBody(lang, t), noindex: true });
+
+    if (!L.public) {
+      write(`${lang}/index.html`, pend(`${lang}/`));
+      write(`${lang}/pending/index.html`, pend(`${lang}/pending/`));
+      continue;
+    }
+    const sm = [];
+    const visible = [...L.stories.values()].filter((x) => x.visible).sort((a, b) => a.number - b.number);
+    const listOrEmpty = (arr) => (arr.length ? `<ol class="story-list" role="list">${arr.map((x) => fRow(lang, x)).join('\n')}</ol>` : `<div class="empty"><p>${e(t.empty)}</p><a class="btn btn-line" href="${u('')}" hreflang="ko">${e(t.koreanHome)}</a></div>`);
+    const page = (opts) => { const c = foreignChrome(lang, t, opts.section || ''); return layout({ ...common, nav: c.nav, ...opts }); };
+
+    write(`${lang}/pending/index.html`, pend(`${lang}/pending/`));
+
+    // 홈
+    {
+      const about = L.pages.about && L.pages.about.visible;
+      const body = `${pageHead({ kicker: e(t.heroKicker), title: e(t.siteTitle), lead: e(t.intro) })}
+<section class="section"><div class="wrap">
+  <div class="section-head"><p class="kicker">Latest</p><h2>${e(t.latest)}</h2><a class="more" href="${u(`${lang}/stories/`)}">${e(t.allStories)} ${ICON.arrowR}</a></div>
+  ${listOrEmpty([...visible].reverse().slice(0, 5))}
+</div></section>
+<section class="section philosophy"><div class="wrap philo-inner">
+  ${PHOTO ? `<a class="philo-photo reveal" href="${u(about ? `${lang}/about/` : 'about/')}">${authorPicture({ sizes: '(min-width: 900px) 280px, 112px' })}</a>` : ''}
+  <div class="philo-text reveal">
+    <p class="kicker">Philosophy</p>
+    <blockquote class="motto"><p>${e(t.motto)}</p></blockquote>
+    <p class="motto-note">${e(t.mottoNote)}</p>
+    <p class="philo-by" lang="ko">“${e(config.motto)}” — ${e(t.mottoLabel)}</p>
+    <div class="philo-links">${about ? `<a class="btn btn-line" href="${u(`${lang}/about/`)}">${e(t.nav.about)} ${ICON.arrowR}</a>` : ''}<a class="text-link" href="${u('')}" hreflang="ko">${e(t.koreanHome)} ${ICON.arrowR}</a></div>
+  </div>
+</div></section>`;
+      write(`${lang}/index.html`, page({ title: '', pathName: `${lang}/`, koPath: '', body, section: 'home', jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: t.siteTitle, url: abs(`${lang}/`), inLanguage: langInfoOf(lang).html, author: personLd } }));
+      sm.push(`${lang}/`);
+    }
+    // 목록
+    write(`${lang}/stories/index.html`, page({ title: t.allStories, pathName: `${lang}/stories/`, koPath: 'stories/', section: 'stories',
+      body: `${pageHead({ kicker: 'Stories', title: e(t.allStories), lead: e(t.originalNote) })}<section class="section tight"><div class="wrap narrow">${listOrEmpty(visible)}</div></section>` }));
+    sm.push(`${lang}/stories/`);
+
+    // 이야기
+    visible.forEach((tr, i) => {
+      const ko = tr.ko;
+      const prev = visible[i - 1];
+      const next = visible[i + 1];
+      const body = `<article class="story" data-story="${tr.id}">
+  <div class="read-progress" aria-hidden="true"><span></span></div>
+  <header class="story-head"><div class="wrap narrow">
+    <p class="story-number"><span>No.</span>${tr.id}</p>
+    <h1 class="story-h1">${e(tr.title)}</h1>
+    <p class="story-info"><a href="${u(`stories/${tr.id}/`)}" hreflang="ko">${e(t.readOriginal)}</a>${ko.date ? `<time datetime="${ko.date}">${ko.date.replace(/-/g, '.')}</time>` : ''}${ko.sample ? '<span class="badge-sample">TEST SAMPLE</span>' : ''}</p>
+  </div></header>
+  <div class="wrap narrow">
+    <div class="reader-tools" role="group" aria-label="${e(t.textLabel)}">
+      <span class="rt-label">${e(t.textLabel)}</span>
+      <button type="button" data-size-step="-1" aria-label="${e(t.fontSmaller)}">A<sup>−</sup></button>
+      <button type="button" data-size-step="1" aria-label="${e(t.fontLarger)}">A<sup>+</sup></button>
+      <button type="button" data-font-toggle aria-label="${e(t.fontToggle)}">${e(t.fontToggle)}</button>
+    </div>
+    <div class="prose">${md(tr.body, { paragraphs: tr.paragraphs })}</div>
+    <p class="translation-note">${e(t.originalNote)}${tr.reviewer ? ` ${e(t.reviewedBy.replace('{name}', tr.reviewer))}` : ''}</p>
+    ${ORNAMENT}
+    <div class="story-actions">
+      <a class="btn btn-green" href="${u(`stories/${tr.id}/`)}" hreflang="ko">${e(t.readOriginal)}</a>
+      ${ko.threads ? `<a class="btn btn-line" href="${e(ko.threads)}" target="_blank" rel="noopener">${ICON.threads} ${e(t.threadsOriginal)}</a>` : ''}
+    </div>
+  </div>
+  <nav class="pager wrap narrow" aria-label="${e(t.prev)} / ${e(t.next)}">
+    ${prev ? `<a class="pager-link prev" href="${u(`${lang}/stories/${prev.id}/`)}" rel="prev"><span class="pager-dir">${ICON.arrowL} ${e(t.prev)}</span><span class="pager-title"><em>${prev.id}</em> ${e(prev.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+    ${next ? `<a class="pager-link next" href="${u(`${lang}/stories/${next.id}/`)}" rel="next"><span class="pager-dir">${e(t.next)} ${ICON.arrowR}</span><span class="pager-title"><em>${next.id}</em> ${e(next.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+  </nav>
+  <div class="wrap narrow back-wrap"><a class="btn btn-line" href="${u(`${lang}/stories/`)}">${ICON.arrowL} ${e(t.backToList)}</a></div>
+</article>`;
+      write(`${lang}/stories/${tr.id}/index.html`, page({
+        title: `${tr.id}. ${tr.title}`, description: foreignExcerpt(tr), pathName: `${lang}/stories/${tr.id}/`, koPath: `stories/${tr.id}/`, body, section: 'stories', ogType: 'article', image: ko.image, noindex: ko.sample,
+        jsonLd: { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: tr.title, inLanguage: langInfoOf(lang).html, author: personLd, mainEntityOfPage: abs(`${lang}/stories/${tr.id}/`), position: tr.number, translationOfWork: { '@type': 'BlogPosting', url: abs(`stories/${tr.id}/`), inLanguage: 'ko-KR' } },
+      }));
+      if (!ko.sample) sm.push(`${lang}/stories/${tr.id}/`);
+    });
+
+    // 작가 소개 · 딸에게 · 전자책
+    for (const [key, koPath] of Object.entries(T_PAGES)) {
+      const tr = L.pages[key];
+      if (!tr || !tr.visible) continue;
+      const prose = md(tr.body, { paragraphs: tr.paragraphs });
+      const note = `<p class="translation-note">${e(t.originalNote)}${tr.reviewer ? ` ${e(t.reviewedBy.replace('{name}', tr.reviewer))}` : ''} <a href="${u(koPath)}" hreflang="ko">${e(t.readOriginal)}</a></p>`;
+      let body;
+      if (key === 'about') {
+        body = `${pageHead({ kicker: 'About James', title: e(tr.title), lead: e(tr.subtitle) })}
+<section class="section tight"><div class="wrap about-layout">
+  <figure class="portrait reveal">${PHOTO ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 320px, calc(100vw - 40px)', cls: 'portrait-img' }) : ''}<figcaption><span class="epigraph">“${e(t.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">${e(t.mottoLabel)}</span><span class="cap-name">${e(config.author)}</span><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a></figcaption></figure>
+  <div class="prose about-prose signed">${prose}</div>
+</div><div class="wrap narrow">${note}</div></section>`;
+      } else if (key === 'daughter') {
+        body = `${pageHead({ kicker: 'For My Daughter', title: e(tr.title), lead: e(tr.subtitle), cls: 'head-letter' })}
+<section class="section tight"><div class="wrap narrow"><article class="letter-paper reveal"><div class="prose letter-prose signed">${prose}</div></article>${note}</div></section>`;
+      } else {
+        body = `${pageHead({ kicker: 'Books', title: e(tr.title), lead: e(tr.subtitle) })}
+<section class="section tight"><div class="wrap narrow">
+  <div class="book-shelf"><div class="book reveal"><div class="book-cover"><span class="bc-brand">JAMES 387</span><span class="bc-line"></span><span class="bc-title">${e(t.siteTitle)}</span><span class="bc-slogan">${e(config.sloganEn)}</span></div></div></div>
+  <div class="prose signed">${prose}</div>${note}
+</div></section>`;
+      }
+      write(`${lang}/${koPath}index.html`, page({ title: tr.title, description: tr.subtitle || t.description, pathName: `${lang}/${koPath}`, koPath, body, section: key, image: key === 'about' && PHOTO ? PHOTO.og : '' }));
+      sm.push(`${lang}/${koPath}`);
+    }
+
+    write(`sitemap-${lang}.xml`, `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sm.map((p) => `  <url><loc>${e(abs(p))}</loc><lastmod>${BUILD_DATE}</lastmod></url>`).join('\n')}
+</urlset>
+`);
+  }
+}
+
+/* ================================================================
+   V4 — 운영자: 번역 현황 (화면에는 상태만, 번역 본문은 싣지 않습니다)
+   ================================================================ */
+function buildTranslationAdmin() {
+  const ko = stories.filter((s) => s.published !== false);
+  const st = (lang, num) => {
+    const tr = TR.byLang[lang].stories.get(num);
+    if (!tr) return '미번역';
+    return tr.stale && tr.status !== '초안' ? `${tr.status}·재검토` : tr.status;
+  };
+  const CELL = { 미번역: '—', 초안: '초안', 검토완료: '검토', 공개: '공개' };
+  const cell = (v) => {
+    const [base, re] = v.split('·');
+    return `<td class="tr-${base}${re ? ' tr-stale' : ''}" title="${v}">${CELL[base]}${re ? ' ⚠' : ''}</td>`;
+  };
+  const summary = FOREIGN.map((c) => {
+    const L = TR.byLang[c];
+    const list = [...L.stories.values()];
+    const cnt = (s) => list.filter((x) => x.status === s && x.ko).length;
+    const stale = [...list, ...Object.values(L.pages)].filter((x) => x.stale && x.status !== '초안').length;
+    const untranslated = ko.filter((s) => !L.stories.has(s.number)).length;
+    const pg = Object.keys(T_PAGES).map((k) => `${{ about: '소개', daughter: '딸에게', books: '전자책' }[k]} ${L.pages[k] ? L.pages[k].status : '미번역'}`).join(' · ');
+    return `<tr><th scope="row">${langInfoOf(c).ko} <small>${c}</small></th><td>${L.public ? '<strong>공개</strong>' : '준비 중'}</td><td>${UI[c] ? e(UI[c]['상태'] || '초안') : '없음'}</td><td>${cnt('공개')}</td><td>${cnt('검토완료')}</td><td>${cnt('초안')}</td><td>${untranslated}</td><td>${stale ? `<strong class="warn">${stale}</strong>` : 0}</td><td class="tr-pages">${pg}</td></tr>`;
+  }).join('');
+  const matrix = ko.length
+    ? `<div class="tr-matrix-wrap"><table class="tr-matrix"><thead><tr><th scope="col">번호</th><th scope="col">한국어 제목</th>${FOREIGN.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>
+${ko.map((s) => `<tr><td>${s.id}</td><td class="tr-title">${e(s.title)}${s.sample ? ' <small>(예시)</small>' : ''}</td>${FOREIGN.map((c) => cell(st(c, s.number))).join('')}</tr>`).join('\n')}
+</tbody></table></div>`
+    : '<p class="empty-sub">한국어 원고가 등록되면 번호별 번역 현황이 이곳에 표로 나옵니다.</p>';
+
+  const statusCsv = '\uFEFF' + ['번호,한국어제목,' + FOREIGN.join(','), ...ko.map((s) => [s.id, toCsvCell(s.title), ...FOREIGN.map((c) => st(c, s.number))].join(','))].join('\r\n') + '\r\n';
+  write('admin/translations/status.csv', statusCsv);
+
+  const data = {
+    gh: config.github,
+    langs: FOREIGN.map((c) => ({ code: c, name: langInfoOf(c).ko, public: TR.byLang[c].public })),
+    stories: ko.map((s) => ({ n: s.number, id: s.id, title: s.title, hash: hashSource(s.title, s.body), sample: !!s.sample, status: Object.fromEntries(FOREIGN.map((c) => [c, st(c, s.number)])) })),
+    pages: Object.fromEntries(Object.entries(KO_PAGES).map(([k, p]) => [k, { title: p.title, hash: hashSource(p.title, p.body, p.subtitle), path: T_PAGES[k] }])),
+  };
+  const gh = config.github || {};
+  const ghBase = `https://github.com/${gh.owner}/${gh.repo}`;
+  const body = `${pageHead({ kicker: 'Admin · Languages', title: '번역 현황과 도구', lead: '한국어 원문을 기준으로 다섯 언어의 번역 상태를 확인합니다. 이 화면에는 번역 <strong>상태</strong>만 나오며, 공개 전 번역 본문은 홈페이지에 싣지 않습니다.' })}
+<section class="section tight"><div class="wrap">
+  <p class="admin-status">홈페이지 진행률은 <strong>한국어 공개 원고 ${fmtNum(real.length)}편 / ${fmtNum(config.goal)}편</strong> 기준입니다. 같은 이야기가 여러 언어로 번역되어도 한 편으로 셉니다.</p>
+  <h2 class="tr-h">언어별 현황</h2>
+  <div class="tr-matrix-wrap"><table class="tr-summary"><thead><tr><th scope="col">언어</th><th scope="col">언어 공개</th><th scope="col">메뉴·고정 문구</th><th scope="col">상태: 공개</th><th scope="col">검토완료</th><th scope="col">초안</th><th scope="col">미번역</th><th scope="col">재검토 필요</th><th scope="col">소개·딸에게·전자책</th></tr></thead><tbody>${summary}</tbody></table></div>
+  <p class="empty-sub">언어 공개는 <code>site.config.json</code> 의 <code>languages</code> 에서, 메뉴·고정 문구 검토는 <code>i18n/언어.json</code> 의 "상태"에서 바꿉니다. 메뉴 문구가 "검토완료"가 아니면 그 언어는 공개할 수 없습니다. 언어가 <strong>준비 중</strong>이면 번역 상태가 "공개"여도 홈페이지에는 나오지 않습니다.</p>
+
+  <h2 class="tr-h">이야기별 번역 상태</h2>
+  <p class="empty-sub">— 미번역 · 초안 · 검토 · 공개 · ⚠ 원문이 바뀌어 재검토 필요 &nbsp; <a href="${u('admin/translations/status.csv')}" download>표 내려받기 (CSV)</a></p>
+  ${matrix}
+
+  <h2 class="tr-h">번역 도구</h2>
+  <div class="tr-tool" data-tr-tool>
+    <div class="tr-pick">
+      <label>언어 <select name="lang">${FOREIGN.map((c) => `<option value="${c}">${langInfoOf(c).ko} (${c})</option>`).join('')}</select></label>
+      <label>대상 <select name="target"><option value="">— 고르세요 —</option>${data.stories.map((s) => `<option value="s:${s.n}">${s.id}. ${e(s.title)}</option>`).join('')}<option value="p:about">페이지 · 작가 소개</option><option value="p:daughter">페이지 · 딸에게</option><option value="p:books">페이지 · 전자책</option></select></label>
+    </div>
+    <div class="tr-actions">
+      <button type="button" class="btn btn-green" data-act="template">번역 양식 내려받기 (.md)</button>
+      <button type="button" class="btn btn-line" data-act="compare">원문 · 번역 나란히 보기</button>
+    </div>
+    <p class="tr-msg" role="status" aria-live="polite"></p>
+    <div class="tr-compare" hidden><section><h3>한국어 원문</h3><div class="prose" data-ko></div></section><section><h3 data-tr-h>번역</h3><div class="prose" data-tr></div></section></div>
+  </div>
+  <script type="application/json" id="tr-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+
+  <h2 class="tr-h">내려받기 · 내보내기</h2>
+  <ul class="admin-templates-list">
+    <li><a href="${u('admin/templates/번역-한편-양식.md')}" download>번역 원고 한 편 양식 (.md)</a></li>
+    <li><a href="${u('admin/templates/번역-일괄등록-양식.csv')}" download>번역 여러 편 양식 (CSV)</a></li>
+    <li><a href="${ghBase}/actions/workflows/export.yml" target="_blank" rel="noopener">원문·번역 전체 내보내기 (GitHub Actions → Run workflow)</a> — CSV · Markdown · JSON 묶음을 만듭니다(전자책 원고용).</li>
+  </ul>
+  <p class="admin-safe">🔒 이 도구들은 파일을 <em>만들어 주기만</em> 합니다. 저장소에 올리는 일은 쓰기 권한이 있는 운영자 계정만 할 수 있습니다. 비교 보기는 공개 저장소의 파일을 읽기만 합니다.</p>
+</div></section>`;
+  write('admin/translations/index.html', layout({ title: '번역 현황', pathName: 'admin/translations/', body, noindex: true }).replace('</body>', `<script type="module" src="${u('assets/js/translate.js')}?v=${ASSET_V}"></script>\n</body>`));
+}
+function toCsvCell(v) { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }

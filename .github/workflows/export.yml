@@ -1,0 +1,33 @@
+# 원문·번역 전체 내보내기 (전자책 원고 준비용)
+# GitHub → Actions → "원문·번역 내보내기" → Run workflow 를 누르면
+# CSV · Markdown · JSON 묶음(james387-export)을 만들어 7일 동안 내려받을 수 있게 합니다.
+# 홈페이지는 바꾸지 않습니다. (공개 저장소이므로 묶음 안의 내용은 저장소에 이미 공개된 파일과 같습니다)
+name: 원문·번역 내보내기
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_drafts:
+        description: '초안 번역도 포함할까요?'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    name: 내보내기 파일 만들기
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 내보내기
+        run: node tools/export.mjs ${{ inputs.include_drafts && '--all' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: james387-export
+          path: exports/
+          retention-days: 7

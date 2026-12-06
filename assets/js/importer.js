@@ -3,7 +3,7 @@
  * GitHub 에 올릴 파일을 만들어 줍니다. 모든 처리는 이 기기 안에서만 이루어지며
  * 어디에도 전송·저장되지 않습니다. 이 도구는 GitHub 에 직접 쓰는 권한이 없습니다. */
 import { decodeText, csvToObjects, toCsvField } from './csv.js';
-import { mapKeys, parseFrontMatter, checkStory, storyToMarkdown, pad3 } from './rules.js';
+import { mapKeys, parseFrontMatter, checkStory, storyToMarkdown, pad3, auditBatch } from './rules.js';
 
 const root = document.querySelector('[data-importer]');
 if (root) {
@@ -60,7 +60,22 @@ if (root) {
       <td>${Number.isInteger(x.story.number) ? pad3(x.story.number) : '-'}</td><td>${esc(x.story.title) || '-'}</td><td>${esc(x.story.topics.join(', '))}</td><td>${esc(x.story.date)}</td><td>${x.story.published ? '예' : '아니오'}</td>
       <td>${x.ok ? '✅ 등록 가능' : '❌ ' + esc(x.errors.join(' / '))}${x.warnings.length ? `<br><small>⚠️ ${esc(x.warnings.join(' / '))}</small>` : ''}<br><small class="from">${esc(x.from)}</small></td></tr>`).join('')}</tbody></table></div>` : '';
     actions.hidden = !good.length;
+    renderAudit();
   }
+
+  /* --- 묶음 전체 점검 (예: 기존 001~130번) --- */
+  const auditBox = root.querySelector('[data-audit-box]');
+  const auditList = root.querySelector('[data-audit]');
+  const expectedInput = root.querySelector('[name="expected"]');
+  const ICONS = { error: '❌', warn: '⚠️', info: 'ℹ️', ok: '✅' };
+  function renderAudit() {
+    if (!auditBox) return;
+    auditBox.hidden = !items.length;
+    if (!items.length) return;
+    const res = auditBatch(items, { expected: Number(expectedInput.value) || 0, used, handle: root.dataset.handle || '' });
+    auditList.innerHTML = res.map((x) => `<li class="audit-${x.level}">${ICONS[x.level]} ${esc(x.title)}${x.items.length ? `<small>${esc(x.items.slice(0, 40).join(', '))}${x.items.length > 40 ? ` 외 ${x.items.length - 40}개` : ''}</small>` : ''}</li>`).join('');
+  }
+  if (expectedInput) expectedInput.addEventListener('input', renderAudit);
 
   /* --- 내려받기 --- */
   function download(name, data, type) {
