@@ -1,0 +1,15 @@
+{
+  "name": "james387",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JAMES의 인생 이야기 387 — 공식 홈페이지 (GitHub Pages 정적 사이트)",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "serve": "node tools/build.mjs && node tools/serve.mjs",
+    "test": "node tools/build.mjs && node tools/check-links.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
