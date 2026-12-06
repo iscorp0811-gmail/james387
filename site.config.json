@@ -26,6 +26,23 @@
   "authorPhoto": "images/author/james-cho",
   "authorPhotoAlt": "햇살이 드는 창가 테이블에 앉아 턱을 괴고 창밖을 바라보며 사색하는 JAMES CHO",
   "showSamples": false,
+  "languages": {
+    "en": {
+      "public": false
+    },
+    "ja": {
+      "public": false
+    },
+    "id": {
+      "public": false
+    },
+    "es": {
+      "public": false
+    },
+    "tl": {
+      "public": false
+    }
+  },
   "github": {
     "owner": "iscorp0811-gmail",
     "repo": "james387",

@@ -12,9 +12,10 @@ permissions:
   pages: write
   id-token: write
 
+# 검토용(Pull Request) 검사가 실제 공개 배포를 취소하지 않도록 묶음을 나눕니다.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

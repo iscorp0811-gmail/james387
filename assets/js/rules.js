@@ -26,6 +26,7 @@ const KEY_ALIASES = {
   summary: ['요약', '한줄요약', 'summary', 'excerpt'],
   body: ['본문', 'body'],
   subtitle: ['부제', 'subtitle'],
+  stage: ['원고상태', '원고구분', 'stage'], // 선택 항목: 원문 / 수정본 / 최종 (기존 11칸 양식은 그대로)
 };
 
 const norm = (k) => String(k).replace(/[\s_\-]/g, '').toLowerCase();
@@ -136,7 +137,54 @@ export function checkStory(r, goal = 387) {
       topics: found.map((s) => TOPICS.find((t) => t.slug === s).name),
       image: one(r.image), threads: one(r.threads), summary: one(r.summary),
       featured: parseBool(r.featured, false), daughter: parseBool(r.daughter, false),
-      body: String(r.body ?? ''),
+      body: String(r.body ?? ''), stage: one(r.stage),
     },
   };
+}
+
+/**
+ * 여러 편을 한꺼번에 등록하기 전 점검 (예: 기존 원고 001~130번)
+ * @param results checkStory() 결과 목록 (story 에 원래 칸 값 stage 가 있으면 함께 봅니다)
+ * @param opts { expected: 130, used: Set(이미 등록된 번호), handle: 'jamescho8871' }
+ * @returns [{ level: 'error'|'warn'|'info'|'ok', title, items: [] }]
+ */
+export function auditBatch(results, { expected = 0, used = new Set(), handle = '' } = {}) {
+  const out = [];
+  const add = (level, title, items = []) => out.push({ level, title, items });
+  const good = results.filter((r) => Number.isInteger(r.story.number));
+  const nums = new Map();
+  for (const r of good) nums.set(r.story.number, (nums.get(r.story.number) || 0) + 1);
+  const dup = [...nums].filter(([, c]) => c > 1).map(([n]) => pad3(n));
+  if (dup.length) add('error', `중복 번호 ${dup.length}개`, dup);
+  if (expected > 0) {
+    const missing = [];
+    for (let i = 1; i <= expected; i++) if (!nums.has(i) && !used.has(i)) missing.push(pad3(i));
+    add(missing.length ? 'warn' : 'ok', missing.length ? `001~${pad3(expected)}번 중 빠진 번호 ${missing.length}개` : `001~${pad3(expected)}번 빠짐없음`, missing);
+    const over = good.filter((r) => r.story.number > expected).map((r) => pad3(r.story.number));
+    if (over.length) add('info', `${pad3(expected)}번보다 큰 번호 ${over.length}개 (확인)`, over);
+  }
+  const list = (f) => good.filter(f).map((r) => `${pad3(r.story.number)} ${r.story.title || ''}`.trim());
+  const noDate = list((r) => !r.story.date);
+  if (noDate.length) add('warn', `작성일 없음 ${noDate.length}편 — 실제 작성일을 확인해 주세요(임의로 채우지 않습니다)`, noDate);
+  const reThreads = new RegExp(`^https://www\\.threads\\.(com|net)/@${handle ? handle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '[\\w.]+'}/post/[\\w-]+/?(\\?.*)?$`, 'i');
+  const noThreads = list((r) => !r.story.threads);
+  const badThreads = list((r) => r.story.threads && !reThreads.test(r.story.threads));
+  if (noThreads.length) add('warn', `스레드 원문 주소 없음 ${noThreads.length}편`, noThreads);
+  if (badThreads.length) add('warn', `스레드 주소 형식 확인 필요 ${badThreads.length}편 (https://www.threads.com/@${handle || '아이디'}/post/… 형태)`, badThreads);
+  const noTopic = list((r) => !r.story.topics.length);
+  if (noTopic.length) add('warn', `주제 없음 ${noTopic.length}편`, noTopic);
+  const shortBody = list((r) => String(r.story.body || '').replace(/\s/g, '').length < 80);
+  if (shortBody.length) add('warn', `본문이 비었거나 매우 짧음(80자 미만) ${shortBody.length}편 — 내용 누락 확인`, shortBody);
+  const unpublished = list((r) => r.story.published === false);
+  if (unpublished.length) add('info', `공개: 아니오 ${unpublished.length}편 — 작가 공개 승인 대기`, unpublished);
+  const priv = list((r) => /(01[016789][-. ]?\d{3,4}[-. ]?\d{4})|([\w.+-]+@[\w-]+\.[\w.]+)|(\d{6}[- ]?[1-4]\d{6})/.test(`${r.story.title}\n${r.story.body}`));
+  if (priv.length) add('warn', `개인정보로 보이는 글자(전화번호·이메일·주민번호 형태) ${priv.length}편 — 공개 전 확인`, priv);
+  const staged = good.filter((r) => r.story.stage);
+  if (!staged.length) add('info', '원문·최종본 구분: "원고상태" 칸(원문/수정본/최종)이 없어 운영자 확인이 필요합니다');
+  else {
+    const notFinal = list((r) => r.story.stage && !/최종/.test(r.story.stage));
+    add(notFinal.length ? 'warn' : 'ok', notFinal.length ? `최종본이 아닌 원고 ${notFinal.length}편` : '모든 원고가 "최종"으로 표시됨', notFinal);
+  }
+  add('info', '저작권: 남의 글·사진·노래 가사 인용이 있는지 작가 확인이 필요합니다 (자동 검사 불가)');
+  return out;
 }

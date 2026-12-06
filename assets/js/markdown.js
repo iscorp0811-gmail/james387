@@ -5,6 +5,8 @@
  *
  *   빈 줄            → 문단 나누기
  *   줄바꿈           → 그대로 줄바꿈 (스레드 글의 호흡을 살립니다)
+ *                      단, { paragraphs: true } 이면 줄바꿈은 띄어쓰기로 잇고 줄 끝 \ 만 줄바꿈
+ *                      (작가 소개·딸에게 등 긴 글 페이지에서 '줄바꿈: 문단' 으로 켭니다)
  *   ## 소제목        → 소제목
  *   > 인용           → 인용문
  *   - 항목 / 1. 항목 → 목록
@@ -58,7 +60,18 @@ export function renderMarkdown(src, opts = {}) {
 
   const flushPara = () => {
     if (para.length) {
-      out.push(`<p>${para.map((l) => inline(l, opts)).join('<br>')}</p>`);
+      if (opts.paragraphs) {
+        // 문단 모드(작가 소개·딸에게·전자책): 줄바꿈은 띄어쓰기로 이어 화면 폭에 맞게 자연스럽게 흐르게 하고,
+        // 줄 끝에 \ 를 붙인 줄만 그대로 줄을 바꿉니다(서명, 나란히 놓인 시구 등).
+        const html = para.map((l, i) => {
+          const hard = /\\$/.test(l);
+          const text = inline(hard ? l.replace(/\\$/, '').trimEnd() : l, opts);
+          return i === para.length - 1 ? text : text + (hard ? '<br>' : ' ');
+        }).join('');
+        out.push(`<p>${html}</p>`);
+      } else {
+        out.push(`<p>${para.map((l) => inline(l, opts)).join('<br>')}</p>`);
+      }
       para = [];
     }
   };
@@ -124,6 +137,7 @@ export function toPlainText(src) {
     .replace(/^[-*•]\s+/gm, '')
     .replace(/^(-{3,}|\*{3,}|·{3,})$/gm, '')
     .replace(/\*\*|\*/g, '')
+    .replace(/\\$/gm, '')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{2,}/g, '\n')
     .trim();
