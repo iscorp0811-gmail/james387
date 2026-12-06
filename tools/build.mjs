@@ -1,0 +1,617 @@
+#!/usr/bin/env node
+// JAMES 387 — 홈페이지 생성기
+// 사용법: node tools/build.mjs            → _site 폴더에 홈페이지 전체를 만듭니다.
+//        node tools/build.mjs --check    → 원고 검사만 합니다.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { renderMarkdown, escapeHtml as e } from '../assets/js/markdown.js';
+import { loadStories, parseFrontMatter, mapKeys, TOPICS, pad3 } from './lib/content.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, '_site');
+const CHECK_ONLY = process.argv.includes('--check');
+
+const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
+const BASE = ('/' + String(config.basePath || '/').replace(/^\/+|\/+$/g, '') + '/').replace('//', '/');
+const ORIGIN = String(config.siteUrl).replace(/\/+$/, '');
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
+const YEAR = BUILD_DATE.slice(0, 4);
+const ASSET_V = Date.now().toString(36);
+
+/* ---------------- 원고 읽기 ---------------- */
+const { stories, errors, warnings } = loadStories(ROOT, config);
+for (const w of warnings) console.warn('⚠️  ' + w);
+if (errors.length) {
+  console.error('\n❌ 원고에 고쳐야 할 부분이 있습니다:\n' + errors.map((x) => ' - ' + x).join('\n'));
+  process.exit(1);
+}
+const real = stories.filter((s) => !s.sample);
+const sampleCount = stories.length - real.length;
+console.log(`✅ 원고 검사 완료: 실제 이야기 ${real.length}편, 테스트용 예시 ${sampleCount}편`);
+if (CHECK_ONLY) process.exit(0);
+
+/* ---------------- 공통 도구 ---------------- */
+const u = (p = '') => BASE + String(p).replace(/^\/+/, '');
+const abs = (p = '') => ORIGIN + u(p);
+const resolveAsset = (p) => (!p ? '' : /^(https?:)?\/\//i.test(p) || p.startsWith('#') || p.startsWith('mailto:') ? p : u(p.replace(/^\.?\//, '')));
+const md = (src) => renderMarkdown(src, { resolveUrl: resolveAsset });
+const topicOf = (slug) => TOPICS.find((t) => t.slug === slug);
+const fmtDate = (d) => {
+  if (!d) return '';
+  const [y, m, dd] = d.split('-').map(Number);
+  return `${y}년 ${m}월 ${dd}일`;
+};
+const fmtNum = (n) => Number(n).toLocaleString('ko-KR');
+const storyUrl = (s) => u(`stories/${s.id}/`);
+const byLatest = (a, b) => (b.date || '').localeCompare(a.date || '') || b.number - a.number;
+const progress = { done: real.length, goal: config.goal, pct: Math.round((real.length / config.goal) * 1000) / 10 };
+const realNumbers = new Set(real.map((s) => s.number));
+
+function write(rel, content) {
+  const file = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+}
+function copyDir(src, dst) {
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(dst, { recursive: true });
+  for (const f of fs.readdirSync(src, { withFileTypes: true })) {
+    if (f.name.startsWith('.')) continue;
+    const s = path.join(src, f.name);
+    const d = path.join(dst, f.name);
+    if (f.isDirectory()) copyDir(s, d); else fs.copyFileSync(s, d);
+  }
+}
+function readPage(name) {
+  const file = path.join(ROOT, 'content/pages', name + '.md');
+  if (!fs.existsSync(file)) return { title: '', subtitle: '', body: '' };
+  const { data, body } = parseFrontMatter(fs.readFileSync(file, 'utf8'));
+  const m = mapKeys(data);
+  return { title: m.title || '', subtitle: m.subtitle || '', body };
+}
+
+/* ---------------- 장식 그래픽 (직접 제작한 SVG) ---------------- */
+const ICON = {
+  threads: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M12.2 22h-.01c-3.1-.02-5.47-1.04-7.06-3.04C3.72 17.18 3 14.7 2.97 12c.03-2.7.75-5.18 2.16-6.96C6.72 3.04 9.1 2.02 12.19 2h.01c2.37.02 4.36.63 5.9 1.82 1.46 1.12 2.48 2.71 3.04 4.73l-1.76.49c-.95-3.42-3.37-5.17-7.18-5.2-2.52.02-4.43.81-5.67 2.36C5.36 7.65 4.77 9.68 4.75 12c.02 2.32.61 4.35 1.78 5.8 1.24 1.55 3.15 2.34 5.67 2.36 2.27-.02 3.77-.55 5.01-1.78 1.42-1.4 1.4-3.13.94-4.18-.26-.62-.75-1.13-1.41-1.52-.16 1.17-.53 2.12-1.1 2.84-.76.96-1.84 1.48-3.21 1.56-1.04.06-2.04-.19-2.81-.69-.92-.6-1.45-1.5-1.51-2.55-.11-2.08 1.53-3.57 4.1-3.72.91-.05 1.76-.01 2.55.12-.1-.64-.32-1.14-.64-1.5-.45-.51-1.15-.77-2.07-.78h-.03c-.74 0-1.74.2-2.38 1.16L6.1 8.6c.85-1.27 2.24-1.97 3.9-1.97h.04c2.79.02 4.45 1.73 4.62 4.71.1.04.19.08.28.12 1.31.62 2.27 1.55 2.77 2.7.7 1.6.77 4.22-1.36 6.31-1.63 1.6-3.6 2.32-6.4 2.34Zm.9-9.74c-.21 0-.42 0-.64.02-1.6.09-2.6.82-2.54 1.87.06 1.1 1.27 1.6 2.43 1.54 1.07-.06 2.46-.48 2.69-3.23a9.2 9.2 0 0 0-1.94-.2Z"/></svg>',
+  link: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+  share: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
+  arrowL: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>',
+  arrowR: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+};
+const ORNAMENT = '<div class="ornament" aria-hidden="true"><span></span><svg viewBox="0 0 40 12" width="40" height="12"><path d="M0 6h14M26 6h14" stroke="currentColor" stroke-width="1"/><path d="M20 1l5 5-5 5-5-5z" fill="none" stroke="currentColor" stroke-width="1"/></svg><span></span></div>';
+
+/* ---------------- 페이지 틀 ---------------- */
+const NAV = [
+  { key: 'home', href: '', ko: '홈', en: 'Home' },
+  { key: 'stories', href: 'stories/', ko: '인생 이야기', en: 'Stories' },
+  { key: 'topics', href: 'topics/', ko: '주제별 이야기', en: 'Topics' },
+  { key: 'daughter', href: 'for-my-daughter/', ko: '딸에게', en: 'For My Daughter' },
+  { key: 'about', href: 'about/', ko: '작가 소개', en: 'About James' },
+  { key: 'books', href: 'books/', ko: '전자책', en: 'Books' },
+];
+
+function analyticsTags() {
+  const a = config.analytics || {};
+  let s = '';
+  if (a.goatcounter) s += `<script data-goatcounter="https://${e(a.goatcounter)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`;
+  if (a.ga4) s += `<script async src="https://www.googletagmanager.com/gtag/js?id=${e(a.ga4)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${e(a.ga4)}');</script>`;
+  return s;
+}
+
+function layout({ title, description, pathName, body, section = '', ogType = 'website', jsonLd = null, noindex = false, image = '', scripts = [] }) {
+  const fullTitle = title ? `${title} | ${config.title}` : `${config.title} — ${config.sloganKo}`;
+  const desc = description || config.description;
+  const canonical = abs(pathName);
+  const ogImage = image ? (/^https?:/i.test(image) ? image : ORIGIN + resolveAsset(image)) : abs('assets/img/og-image.png');
+  const nav = NAV.map((n) => `<li><a href="${u(n.href)}"${n.key === section ? ' aria-current="page"' : ''}><span class="ko">${n.ko}</span><span class="en">${n.en}</span></a></li>`).join('');
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${e(fullTitle)}</title>
+<meta name="description" content="${e(desc)}">
+<link rel="canonical" href="${e(canonical)}">
+${noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
+<meta name="author" content="${e(config.author)}">
+<meta name="theme-color" content="#1d3a2f">
+<meta property="og:type" content="${ogType}">
+<meta property="og:site_name" content="${e(config.title)}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="${e(title || config.title)}">
+<meta property="og:description" content="${e(desc)}">
+<meta property="og:url" content="${e(canonical)}">
+<meta property="og:image" content="${e(ogImage)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${e(title || config.title)}">
+<meta name="twitter:description" content="${e(desc)}">
+<meta name="twitter:image" content="${e(ogImage)}">
+${config.searchConsoleVerification ? `<meta name="google-site-verification" content="${e(config.searchConsoleVerification)}">` : ''}
+${config.naverSiteVerification ? `<meta name="naver-site-verification" content="${e(config.naverSiteVerification)}">` : ''}
+<link rel="icon" href="${u('assets/img/favicon.svg')}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${u('assets/img/apple-touch-icon.png')}">
+<link rel="manifest" href="${u('site.webmanifest')}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${u('assets/fonts/pretendard/pretendardvariable-dynamic-subset.css')}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="${u('assets/css/style.css')}?v=${ASSET_V}">
+<script>document.documentElement.className+=' js';try{var p=JSON.parse(localStorage.getItem('j387-reader')||'{}'),d=document.documentElement;if(p.size)d.setAttribute('data-size',p.size);if(p.font)d.setAttribute('data-font',p.font)}catch(_){}</script>
+${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
+${analyticsTags()}
+</head>
+<body data-section="${section}">
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="${u('')}" aria-label="${e(config.title)} 홈">
+      <span class="brand-mark">J<span>387</span></span>
+      <span class="brand-text"><strong>JAMES 387</strong><small>인생 이야기</small></span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span class="label">메뉴</span></button>
+    <nav id="site-nav" class="site-nav" aria-label="주 메뉴">
+      <ul>${nav}<li class="nav-threads"><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener"><span class="ko">스레드 ${ICON.ext}</span><span class="en">Threads</span></a></li></ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <p class="footer-title">JAMES의 인생 이야기 <em>387</em></p>
+      <p class="footer-slogan"><span>${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
+    </div>
+    <ul class="footer-links">
+      ${NAV.slice(1).map((n) => `<li><a href="${u(n.href)}">${n.ko}</a></li>`).join('')}
+      <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a></li>
+    </ul>
+    <p class="copyright">© ${YEAR} ${e(config.author)}. 이 홈페이지의 모든 글은 작가의 저작물이며, 무단 전재와 복제를 금합니다. 공유는 링크로 해 주세요.</p>
+  </div>
+</footer>
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="${u('assets/js/main.js')}?v=${ASSET_V}" defer></script>
+${scripts.map((s) => `<script src="${u(s)}?v=${ASSET_V}" defer></script>`).join('\n')}
+</body>
+</html>
+`;
+}
+
+/* ---------------- 조각들 ---------------- */
+const topicChips = (s, link = true) => s.topics.map((slug) => {
+  const t = topicOf(slug);
+  return link ? `<a class="chip" href="${u(`topics/${slug}/`)}">${t.name}</a>` : `<span class="chip">${t.name}</span>`;
+}).join('');
+const sampleBadge = (s) => (s.sample ? '<span class="badge-sample" title="실제 원고가 아닌 기능 확인용 예시입니다">테스트용 예시</span>' : '');
+
+function storyRow(s, { headingTag = 'h3' } = {}) {
+  return `<li class="story-row reveal" data-n="${s.number}" data-date="${e(s.date)}" data-topics="${s.topics.join(' ')}" data-title="${e(s.title)}">
+  <a class="story-link" href="${storyUrl(s)}">
+    <span class="story-no" aria-hidden="true">${s.id}</span>
+    <span class="story-main">
+      <${headingTag} class="story-title"><span class="sr-only">${s.number}번 이야기, </span>${e(s.title)}</${headingTag}>
+      <span class="story-excerpt">${e(s.excerpt)}</span>
+      <span class="story-meta">${s.topics.map((x) => `<span>${topicOf(x).name}</span>`).join('')}${s.date ? `<time datetime="${s.date}">${fmtDate(s.date)}</time>` : ''}${sampleBadge(s)}</span>
+    </span>
+  </a>
+</li>`;
+}
+const storyList = (list, opts) => `<ol class="story-list" role="list">${list.map((s) => storyRow(s, opts)).join('\n')}</ol>`;
+
+const emptyNote = (msg) => `<div class="empty"><p>${msg}</p><p class="empty-sub">새 이야기는 스레드에서 먼저 연재됩니다.</p><a class="btn btn-line" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 스레드에서 읽기</a></div>`;
+
+function manuscriptGrid() {
+  const cells = [];
+  for (let i = 1; i <= config.goal; i++) {
+    if (realNumbers.has(i)) {
+      const s = real.find((x) => x.number === i);
+      cells.push(`<a class="cell on" href="${storyUrl(s)}" title="${pad3(i)}. ${e(s.title)}" aria-label="${i}번 이야기: ${e(s.title)}"></a>`);
+    } else cells.push(`<span class="cell" title="${pad3(i)}"></span>`);
+  }
+  return `<div class="manuscript" role="img" aria-label="387칸 원고지 중 ${real.length}칸이 채워졌습니다">${cells.join('')}</div>`;
+}
+
+function progressBlock({ compact = false } = {}) {
+  return `<div class="progress${compact ? ' compact' : ''}">
+  <div class="progress-figures">
+    <p class="progress-count"><strong data-count="${progress.done}">${fmtNum(progress.done)}</strong><span>/ ${fmtNum(progress.goal)}편</span></p>
+    <p class="progress-pct">${progress.pct}<small>%</small></p>
+  </div>
+  <div class="progress-bar" role="progressbar" aria-label="연재 진행률" aria-valuemin="0" aria-valuemax="${progress.goal}" aria-valuenow="${progress.done}"><span style="width:${Math.min(100, progress.pct)}%"></span></div>
+  <p class="progress-note">${progress.done ? `387편의 여정 중 ${fmtNum(progress.done)}편이 이곳에 기록되었습니다. 남은 이야기 ${fmtNum(progress.goal - progress.done)}편.` : '387편의 여정이 이제 막 시작되었습니다. 첫 번째 이야기를 준비하고 있습니다.'}</p>
+</div>`;
+}
+
+const pageHead = ({ kicker, title, lead = '', cls = '' }) => `<header class="page-head ${cls}"><div class="wrap narrow">
+  <p class="kicker">${kicker}</p>
+  <h1>${title}</h1>
+  ${lead ? `<p class="lead">${lead}</p>` : ''}
+</div></header>`;
+
+const personLd = { '@type': 'Person', name: config.author, url: abs('about/'), sameAs: [config.threadsUrl] };
+
+/* ---------------- 페이지 만들기 ---------------- */
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+copyDir(path.join(ROOT, 'assets'), path.join(OUT, 'assets'));
+copyDir(path.join(ROOT, 'images'), path.join(OUT, 'images'));
+write('.nojekyll', '');
+
+const sitemap = [];
+const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p), lastmod: lastmod || BUILD_DATE, priority });
+
+/* --- 홈 --- */
+{
+  const latest = [...stories].sort(byLatest).slice(0, 5);
+  const featured = stories.filter((s) => s.featured).sort(byLatest).slice(0, 3);
+  const daughterList = stories.filter((s) => s.daughter).sort(byLatest).slice(0, 3);
+  const topicCount = (slug) => stories.filter((s) => s.topics.includes(slug)).length;
+
+  const body = `
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="hero-kicker reveal">${e(config.author)} · Essays on Life</p>
+      <h1 class="hero-title reveal"><span class="hero-ko">JAMES의<br>인생 이야기</span><span class="hero-num" aria-hidden="true">387</span><span class="sr-only">387</span></h1>
+      <p class="hero-slogan reveal"><span lang="en">${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
+      <div class="hero-actions reveal">
+        <a class="btn btn-gold" href="${u('stories/')}">이야기 읽기</a>
+        <a class="btn btn-ghost" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 스레드</a>
+      </div>
+    </div>
+    <aside class="hero-card reveal" aria-label="연재 현황">
+      <p class="hero-card-label">연재 진행률</p>
+      ${progressBlock({ compact: true })}
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><p class="kicker">Latest</p><h2>최신 인생 이야기</h2><a class="more" href="${u('stories/?sort=latest')}">전체 보기 ${ICON.arrowR}</a></div>
+    ${latest.length ? storyList(latest) : emptyNote('아직 등록된 이야기가 없습니다.')}
+  </div>
+</section>
+
+${featured.length ? `<section class="section featured-band">
+  <div class="wrap">
+    <div class="section-head on-dark"><p class="kicker">Editor’s Pick</p><h2>추천 이야기</h2></div>
+    <div class="featured-grid">
+      ${featured.map((s) => `<a class="featured-card reveal" href="${storyUrl(s)}">
+        <span class="featured-no">No. ${s.id}</span>
+        <span class="featured-title">${e(s.title)}</span>
+        <span class="featured-excerpt">${e(s.excerpt)}</span>
+        <span class="featured-meta">${s.topics.map((x) => topicOf(x).name).join(' · ')}${sampleBadge(s)}</span>
+      </a>`).join('')}
+    </div>
+  </div>
+</section>` : ''}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><p class="kicker">Progress</p><h2>387칸의 원고지</h2></div>
+    <div class="progress-layout">
+      ${progressBlock()}
+      <div class="manuscript-wrap reveal">${manuscriptGrid()}<p class="manuscript-caption">한 칸이 한 편의 이야기입니다. 채워진 칸을 누르면 그 이야기로 이동합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-paper">
+  <div class="wrap">
+    <div class="section-head"><p class="kicker">Topics</p><h2>주제별로 읽기</h2><a class="more" href="${u('topics/')}">주제 안내 ${ICON.arrowR}</a></div>
+    <ul class="topic-grid" role="list">
+      ${TOPICS.map((t, i) => `<li class="reveal"><a class="topic-card" href="${u(`topics/${t.slug}/`)}">
+        <span class="topic-idx">${String(i + 1).padStart(2, '0')}</span>
+        <span class="topic-name">${t.name}</span>
+        <span class="topic-en">${t.en}</span>
+        <span class="topic-count">${topicCount(t.slug)}편</span>
+      </a></li>`).join('')}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="letter reveal">
+      <p class="kicker">For My Daughter</p>
+      <h2>딸에게 전하는 이야기</h2>
+      <p class="letter-lead">아버지가 딸에게 전하고 싶은 인생의 지혜와 사랑을 따로 모아 두는 곳입니다.</p>
+      ${daughterList.length ? `<ul class="letter-list" role="list">${daughterList.map((s) => `<li><a href="${storyUrl(s)}"><span>No. ${s.id}</span>${e(s.title)}</a></li>`).join('')}</ul>` : ''}
+      <a class="btn btn-line" href="${u('for-my-daughter/')}">딸에게 전하는 이야기 ${ICON.arrowR}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section threads-band">
+  <div class="wrap threads-inner reveal">
+    <div>
+      <p class="kicker">Threads</p>
+      <h2>새 이야기는 스레드에서 먼저 만나요</h2>
+      <p>매일의 이야기가 스레드에 먼저 실리고, 이곳에 번호를 달고 차곡차곡 보관됩니다.</p>
+    </div>
+    <a class="btn btn-gold" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} @${e(config.threadsHandle)} 팔로우</a>
+  </div>
+</section>`;
+
+  write('index.html', layout({
+    title: '', pathName: '', body, section: 'home',
+    jsonLd: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'WebSite', name: config.title, alternateName: config.brand, url: abs(''), inLanguage: 'ko-KR', description: config.description, author: personLd },
+      personLd,
+    ] },
+  }));
+  addSitemap('', BUILD_DATE, '1.0');
+}
+
+/* --- 이야기 목록 --- */
+{
+  const body = `${pageHead({ kicker: 'Stories', title: '인생 이야기 387', lead: `001번부터 387번까지, 한 사람의 인생이 한 편씩 쌓여 갑니다. 지금까지 <strong>${fmtNum(real.length)}편</strong>이 기록되었습니다.` })}
+<section class="section tight">
+  <div class="wrap narrow">
+    ${progressBlock({ compact: true })}
+    <form class="finder" role="search" action="${u('stories/')}" method="get" data-finder>
+      <label class="search-box"><span class="sr-only">제목 또는 본문 검색</span>${ICON.search}<input type="search" name="q" placeholder="제목·본문 검색 (예: 아버지)" autocomplete="off" enterkeyhint="search"></label>
+      <div class="filter-row">
+        <div class="chips" role="group" aria-label="주제 선택">
+          <button type="button" class="chip-btn" data-topic="" aria-pressed="true">전체</button>
+          ${TOPICS.map((t) => `<button type="button" class="chip-btn" data-topic="${t.slug}" aria-pressed="false">${t.name}</button>`).join('')}
+        </div>
+        <label class="sort"><span class="sr-only">정렬</span><select name="sort">
+          <option value="number">번호순 (001부터)</option>
+          <option value="latest">최신순</option>
+          <option value="number-desc">번호 역순</option>
+        </select></label>
+      </div>
+      <input type="hidden" name="topic" value="">
+    </form>
+    <p class="result-count" aria-live="polite" data-result-count>전체 ${fmtNum(stories.length)}편</p>
+    ${stories.length ? storyList(stories, { headingTag: 'h2' }) : emptyNote('아직 등록된 이야기가 없습니다.')}
+    <p class="no-result" hidden>찾으시는 이야기가 없습니다. 다른 낱말로 검색해 보세요.</p>
+    <div class="more-wrap"><button type="button" class="btn btn-line" data-more hidden>더 보기</button></div>
+  </div>
+</section>`;
+  write('stories/index.html', layout({ title: '인생 이야기 387', description: `JAMES의 인생 이야기 전체 목록입니다. 현재 ${real.length}편이 등록되어 있으며 제목·본문 검색과 주제별 보기를 지원합니다.`, pathName: 'stories/', body, section: 'stories', scripts: ['assets/js/stories.js'] }));
+  addSitemap('stories/', BUILD_DATE, '0.9');
+}
+
+/* --- 이야기 상세 --- */
+stories.forEach((s, i) => {
+  const prev = stories[i - 1];
+  const next = stories[i + 1];
+  const related = stories.filter((x) => x !== s && x.topics.some((t) => s.topics.includes(t))).slice(0, 3);
+  const shareText = `${config.title} No.${s.id} — ${s.title}`;
+  const img = resolveAsset(s.image);
+  const body = `<article class="story" data-story="${s.id}">
+  <div class="read-progress" aria-hidden="true"><span></span></div>
+  <header class="story-head">
+    <div class="wrap narrow">
+      <nav class="crumbs" aria-label="현재 위치"><a href="${u('stories/')}">인생 이야기</a>${s.topics[0] ? ` <span aria-hidden="true">/</span> <a href="${u(`topics/${s.topics[0]}/`)}">${topicOf(s.topics[0]).name}</a>` : ''}</nav>
+      <p class="story-number"><span>No.</span>${s.id}</p>
+      <h1 class="story-h1">${e(s.title)}</h1>
+      <p class="story-info">${s.date ? `<time datetime="${s.date}">${fmtDate(s.date)}</time>` : ''}<span>읽는 시간 약 ${s.readMin}분</span>${sampleBadge(s)}</p>
+      <div class="story-topics">${topicChips(s)}${s.daughter ? `<a class="chip chip-gold" href="${u('for-my-daughter/')}">딸에게</a>` : ''}</div>
+    </div>
+  </header>
+  ${img ? `<figure class="story-cover wrap"><img src="${e(img)}" alt="${e(s.title)} 대표 이미지" decoding="async"></figure>` : ''}
+  <div class="wrap narrow">
+    <div class="reader-tools" role="group" aria-label="읽기 설정">
+      <span class="rt-label">글자 크기</span>
+      <button type="button" data-size-step="-1" aria-label="글자 작게">가<sup>−</sup></button>
+      <button type="button" data-size-step="1" aria-label="글자 크게">가<sup>+</sup></button>
+      <span class="rt-sep" aria-hidden="true"></span>
+      <button type="button" data-font-toggle aria-label="본문 서체 바꾸기">명조/고딕</button>
+    </div>
+    ${s.sample ? '<p class="sample-note">이 글은 홈페이지 기능을 확인하기 위한 <strong>테스트용 예시</strong>이며, 작가의 실제 원고가 아닙니다.</p>' : ''}
+    <div class="prose">${md(s.body)}</div>
+    ${ORNAMENT}
+    <div class="story-actions">
+      ${s.threads ? `<a class="btn btn-green" href="${e(s.threads)}" target="_blank" rel="noopener">${ICON.threads} 스레드 원문 보기</a>` : ''}
+      <div class="share" data-share data-title="${e(shareText)}" data-url="${e(abs(`stories/${s.id}/`))}">
+        <button type="button" class="btn btn-line" data-copy>${ICON.link} 링크 복사</button>
+        <button type="button" class="btn btn-line" data-native-share hidden>${ICON.share} 공유하기</button>
+        <a class="btn btn-line" href="https://www.threads.net/intent/post?text=${encodeURIComponent(shareText + '\n' + abs(`stories/${s.id}/`))}" target="_blank" rel="noopener">${ICON.threads} 스레드에 공유</a>
+      </div>
+    </div>
+  </div>
+  <nav class="pager wrap narrow" aria-label="이전 글, 다음 글">
+    ${prev ? `<a class="pager-link prev" href="${storyUrl(prev)}" rel="prev"><span class="pager-dir">${ICON.arrowL} 이전 이야기</span><span class="pager-title"><em>${prev.id}</em> ${e(prev.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+    ${next ? `<a class="pager-link next" href="${storyUrl(next)}" rel="next"><span class="pager-dir">다음 이야기 ${ICON.arrowR}</span><span class="pager-title"><em>${next.id}</em> ${e(next.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+  </nav>
+  ${related.length ? `<section class="section tight related"><div class="wrap narrow"><h2 class="related-h">같은 주제의 이야기</h2>${storyList(related)}</div></section>` : ''}
+  <div class="wrap narrow back-wrap"><a class="btn btn-line" href="${u('stories/')}">${ICON.arrowL} 전체 목록으로</a></div>
+</article>`;
+  write(`stories/${s.id}/index.html`, layout({
+    title: `${s.id}. ${s.title}`,
+    description: s.excerpt,
+    pathName: `stories/${s.id}/`,
+    body, section: 'stories', ogType: 'article', image: s.image, noindex: s.sample,
+    jsonLd: {
+      '@context': 'https://schema.org', '@type': 'BlogPosting',
+      headline: s.title, description: s.excerpt, inLanguage: 'ko-KR',
+      datePublished: s.date || undefined, author: personLd,
+      mainEntityOfPage: abs(`stories/${s.id}/`), position: s.number,
+      isPartOf: { '@type': 'CreativeWorkSeries', name: config.title, url: abs('stories/') },
+      image: s.image ? ORIGIN + resolveAsset(s.image) : abs('assets/img/og-image.png'),
+    },
+  }));
+  if (!s.sample) addSitemap(`stories/${s.id}/`, s.date, '0.8');
+});
+
+/* --- 주제 --- */
+{
+  const body = `${pageHead({ kicker: 'Topics', title: '주제별 이야기', lead: '여덟 갈래의 길로 387편의 이야기를 나누었습니다. 마음이 가는 주제부터 천천히 읽어 보세요.' })}
+<section class="section tight"><div class="wrap">
+  <ul class="topic-index" role="list">
+  ${TOPICS.map((t, i) => {
+    const list = stories.filter((s) => s.topics.includes(t.slug));
+    return `<li class="reveal"><a class="topic-row" href="${u(`topics/${t.slug}/`)}">
+      <span class="topic-idx">${String(i + 1).padStart(2, '0')}</span>
+      <span class="topic-body"><span class="topic-name">${t.name}</span><span class="topic-en">${t.en}</span><span class="topic-desc">${t.desc}</span></span>
+      <span class="topic-count">${list.length}편</span>
+    </a></li>`;
+  }).join('')}
+  </ul>
+</div></section>`;
+  write('topics/index.html', layout({ title: '주제별 이야기', description: '가족과 사랑, 인간관계, 삶의 지혜, 직장생활, 돈과 경제, 건강과 습관, 자기계발, 나눔과 감사 — 주제별로 JAMES의 인생 이야기를 읽어 보세요.', pathName: 'topics/', body, section: 'topics' }));
+  addSitemap('topics/', BUILD_DATE, '0.7');
+
+  TOPICS.forEach((t, i) => {
+    const list = stories.filter((s) => s.topics.includes(t.slug));
+    const others = TOPICS.filter((x) => x !== t);
+    const body = `${pageHead({ kicker: `Topic ${String(i + 1).padStart(2, '0')} · ${t.en}`, title: t.name, lead: `${t.desc}. 지금까지 ${list.length}편이 실려 있습니다.` })}
+<section class="section tight"><div class="wrap narrow">
+  ${list.length ? storyList(list, { headingTag: 'h2' }) : emptyNote('이 주제의 이야기는 곧 채워집니다.')}
+  <div class="other-topics"><p class="kicker">다른 주제</p><div class="chips wrap-chips">${others.map((o) => `<a class="chip" href="${u(`topics/${o.slug}/`)}">${o.name}</a>`).join('')}</div></div>
+</div></section>`;
+    write(`topics/${t.slug}/index.html`, layout({ title: `${t.name} — 주제별 이야기`, description: `${t.name}: ${t.desc}. JAMES의 인생 이야기 중 ${t.name}에 관한 글 모음입니다.`, pathName: `topics/${t.slug}/`, body, section: 'topics' }));
+    addSitemap(`topics/${t.slug}/`, BUILD_DATE, '0.6');
+  });
+}
+
+/* --- 딸에게 --- */
+{
+  const p = readPage('daughter');
+  const list = stories.filter((s) => s.daughter);
+  const body = `${pageHead({ kicker: 'For My Daughter', title: e(p.title || '딸에게 전하는 이야기'), lead: e(p.subtitle), cls: 'head-letter' })}
+<section class="section tight"><div class="wrap narrow">
+  <div class="letter-paper reveal"><div class="prose">${md(p.body)}</div></div>
+  <h2 class="list-h">딸에게 남기는 이야기 <small>${list.length}편</small></h2>
+  ${list.length ? storyList(list) : '<div class="empty"><p>딸에게 전하는 첫 이야기를 정성껏 준비하고 있습니다.</p></div>'}
+</div></section>`;
+  write('for-my-daughter/index.html', layout({ title: p.title || '딸에게 전하는 이야기', description: '아버지가 딸에게 전하고 싶은 인생의 지혜와 사랑을 담은 이야기 모음입니다.', pathName: 'for-my-daughter/', body, section: 'daughter' }));
+  addSitemap('for-my-daughter/', BUILD_DATE, '0.7');
+}
+
+/* --- 작가 소개 --- */
+{
+  const p = readPage('about');
+  const photo = config.authorPhoto
+    ? `<img src="${e(resolveAsset(config.authorPhoto))}" alt="${e(config.author)} 사진" width="320" height="400" decoding="async">`
+    : `<div class="portrait-placeholder" role="img" aria-label="작가 사진 준비 중"><span class="mono">J</span><span class="ph-name">JAMES CHO</span><span class="ph-note">사진 준비 중</span></div>`;
+  const body = `${pageHead({ kicker: 'About James', title: e(p.title || '작가 소개'), lead: e(p.subtitle) })}
+<section class="section tight"><div class="wrap about-layout">
+  <figure class="portrait reveal">${photo}<figcaption>${e(config.author)}<br><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">@${e(config.threadsHandle)}</a></figcaption></figure>
+  <div class="prose about-prose">${md(p.body)}</div>
+</div></section>`;
+  write('about/index.html', layout({ title: p.title || '작가 소개', description: `${config.author} — ${config.title}를 쓰는 사람, 그리고 글을 쓰는 이유.`, pathName: 'about/', body, section: 'about', jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personLd } }));
+  addSitemap('about/', BUILD_DATE, '0.6');
+}
+
+/* --- 전자책 --- */
+{
+  const p = readPage('books');
+  const body = `${pageHead({ kicker: 'Books', title: e(p.title || '전자책'), lead: e(p.subtitle) })}
+<section class="section tight"><div class="wrap narrow">
+  <div class="book-shelf">
+    <div class="book reveal" aria-label="전자책 출간 준비 중">
+      <div class="book-cover"><span class="bc-brand">JAMES 387</span><span class="bc-line"></span><span class="bc-title">JAMES의<br>인생 이야기</span><span class="bc-slogan">387 Stories, One Life</span></div>
+      <p class="book-status"><span class="dot"></span> 출간 준비 중</p>
+    </div>
+  </div>
+  <div class="prose">${md(p.body)}</div>
+  <div class="center-actions"><a class="btn btn-green" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 출간 소식은 스레드에서</a></div>
+</div></section>`;
+  write('books/index.html', layout({ title: p.title || '전자책', description: 'JAMES의 인생 이야기 387 전자책 출간 준비 공간입니다.', pathName: 'books/', body, section: 'books' }));
+  addSitemap('books/', BUILD_DATE, '0.5');
+}
+
+/* --- 404 --- */
+write('404.html', layout({
+  title: '페이지를 찾을 수 없습니다', pathName: '404.html', noindex: true,
+  body: `${pageHead({ kicker: '404', title: '길을 잠시 잃었습니다', lead: '찾으시는 페이지가 옮겨졌거나 아직 쓰이지 않았습니다. 인생에도 가끔 이런 골목이 있지요.' })}
+<section class="section tight"><div class="wrap narrow center-actions"><a class="btn btn-gold" href="${u('')}">홈으로 가기</a><a class="btn btn-line" href="${u('stories/')}">이야기 목록</a></div></section>`,
+}));
+
+/* --- 운영자 도구 (검색엔진에는 노출하지 않음) --- */
+{
+  const gh = config.github;
+  const ghBase = `https://github.com/${gh.owner}/${gh.repo}`;
+  const nextNum = (() => { for (let i = 1; i <= config.goal; i++) if (!realNumbers.has(i)) return i; return config.goal; })();
+  const body = `${pageHead({ kicker: 'Admin', title: '운영자 도구', lead: '이 페이지는 검색엔진에 노출되지 않습니다. 새 글 등록과 수정은 아래 도구를 이용하세요.' })}
+<section class="section tight"><div class="wrap narrow">
+  <div class="admin-cards">
+    <a class="admin-card" href="${u('admin/write/')}"><strong>✍️ 새 이야기 쓰기</strong><span>양식에 입력하면 등록용 파일을 만들어 드립니다.</span></a>
+    <a class="admin-card" href="${ghBase}/tree/${gh.branch}/content/stories" target="_blank" rel="noopener"><strong>📂 원고 폴더 열기</strong><span>GitHub의 content/stories 폴더</span></a>
+    <a class="admin-card" href="${ghBase}/actions" target="_blank" rel="noopener"><strong>🚀 배포 상태 보기</strong><span>초록색 ✓ 이면 반영 완료</span></a>
+    <a class="admin-card" href="${ghBase}/edit/${gh.branch}/site.config.json" target="_blank" rel="noopener"><strong>⚙️ 사이트 설정</strong><span>테스트 예시 숨기기, 방문자 통계 등</span></a>
+  </div>
+  <div class="admin-status">
+    <p>실제 이야기 <strong>${real.length}편</strong> · 테스트용 예시 <strong>${sampleCount}편</strong> ${config.showSamples ? '(현재 표시 중 — 공개 전 <code>showSamples</code>를 <code>false</code>로 바꾸세요)' : '(숨김)'} · 다음 추천 번호 <strong>${pad3(nextNum)}</strong> · 마지막 생성 ${BUILD_DATE}</p>
+  </div>
+  <h2 class="list-h">등록된 이야기 수정하기</h2>
+  <div class="table-scroll"><table class="admin-table">
+    <thead><tr><th>번호</th><th>제목</th><th>주제</th><th>작성일</th><th>수정</th></tr></thead>
+    <tbody>${stories.map((s) => {
+      const editable = s.src.endsWith('.md');
+      const link = editable ? `${ghBase}/edit/${gh.branch}/${s.src.split(path.sep).join('/')}` : `${ghBase}/edit/${gh.branch}/content/stories.csv`;
+      return `<tr><td>${s.id}</td><td><a href="${storyUrl(s)}">${e(s.title)}</a>${sampleBadge(s)}</td><td>${s.topics.map((x) => topicOf(x).name).join(', ')}</td><td>${s.date}</td><td><a href="${link}" target="_blank" rel="noopener">GitHub에서 수정</a></td></tr>`;
+    }).join('')}</tbody>
+  </table></div>
+</div></section>`;
+  write('admin/index.html', layout({ title: '운영자 도구', pathName: 'admin/', body, noindex: true }));
+
+  const writeBody = `${pageHead({ kicker: 'Admin · Write', title: '새 이야기 쓰기', lead: '칸을 채우고 아래 순서대로 버튼을 누르면 됩니다. 입력한 내용은 이 기기에만 임시 저장되며 어디에도 전송되지 않습니다.' })}
+<section class="section tight"><div class="wrap writer" data-writer data-next="${nextNum}" data-github="${e(JSON.stringify(gh))}" data-used="${[...realNumbers].join(',')}">
+  <form class="writer-form" onsubmit="return false">
+    <div class="field-row">
+      <label class="field"><span>이야기 번호 <em>필수</em></span><input type="number" name="번호" min="1" max="${config.goal}" required></label>
+      <label class="field"><span>작성일 <em>필수</em></span><input type="date" name="작성일" required></label>
+    </div>
+    <label class="field"><span>제목 <em>필수</em></span><input type="text" name="제목" required maxlength="120" placeholder="예: 아버지의 낡은 구두"></label>
+    <fieldset class="field"><legend>주제 분류 <em>하나 이상</em></legend><div class="check-grid">${TOPICS.map((t) => `<label><input type="checkbox" name="주제" value="${t.name}"> ${t.name}</label>`).join('')}</div></fieldset>
+    <label class="field"><span>본문 <em>필수</em></span><textarea name="본문" rows="16" placeholder="스레드에 올린 글을 그대로 붙여 넣으세요.&#10;빈 줄을 넣으면 문단이 나뉩니다."></textarea></label>
+    <label class="field"><span>한 줄 요약 <small>(선택 · 비우면 본문 앞부분 사용)</small></span><input type="text" name="요약" maxlength="160"></label>
+    <label class="field"><span>스레드 원문 주소 <small>(선택)</small></span><input type="url" name="스레드주소" placeholder="https://www.threads.com/@${e(config.threadsHandle)}/post/..."></label>
+    <label class="field"><span>대표 이미지 <small>(선택 · images/stories 폴더에 올린 파일 이름)</small></span><input type="text" name="대표이미지" placeholder="images/stories/001.jpg"></label>
+    <div class="field toggles">
+      <label><input type="checkbox" name="공개" checked> 공개하기</label>
+      <label><input type="checkbox" name="추천"> 추천 이야기로 표시</label>
+      <label><input type="checkbox" name="딸에게"> ‘딸에게’ 코너에도 싣기</label>
+    </div>
+    <p class="writer-msg" data-writer-msg role="alert"></p>
+    <div class="writer-steps">
+      <button type="button" class="btn btn-gold" data-act="copy">① 파일 내용 복사</button>
+      <button type="button" class="btn btn-green" data-act="github">② GitHub에서 새 파일 만들기</button>
+      <button type="button" class="btn btn-line" data-act="download">파일로 내려받기</button>
+      <button type="button" class="btn btn-line" data-act="reset">새로 쓰기</button>
+    </div>
+    <p class="writer-help">② 버튼을 누르면 GitHub 새 파일 화면이 열리고 파일 이름이 자동으로 들어갑니다. 큰 입력창을 한 번 누르고 <kbd>붙여넣기</kbd> 한 뒤, 초록색 <strong>Commit changes</strong> 버튼을 누르면 약 1~2분 후 홈페이지에 반영됩니다.</p>
+  </form>
+  <aside class="writer-preview"><p class="kicker">미리보기</p><div class="preview-paper"><p class="story-number"><span>No.</span><b data-pv="no">000</b></p><h2 class="story-h1" data-pv="title">제목</h2><div class="prose" data-pv="body"></div></div>
+  <details class="raw"><summary>만들어질 파일 내용 보기</summary><pre data-pv="raw"></pre></details></aside>
+</div></section>`;
+  write('admin/write/index.html', layout({ title: '새 이야기 쓰기', pathName: 'admin/write/', body: writeBody, noindex: true, scripts: [] }).replace('</body>', `<script type="module" src="${u('assets/js/writer.js')}?v=${ASSET_V}"></script>\n</body>`));
+}
+
+/* --- 데이터 파일 (검색·향후 확장용) --- */
+write('data/stories.json', JSON.stringify({
+  generated: BUILD_DATE, goal: config.goal, published: real.length,
+  stories: stories.map((s) => ({ number: s.number, id: s.id, title: s.title, topics: s.topics, date: s.date, excerpt: s.excerpt, url: abs(`stories/${s.id}/`), threads: s.threads, featured: s.featured, daughter: s.daughter, sample: s.sample })),
+}));
+write('data/search.json', JSON.stringify(stories.map((s) => ({ n: s.number, t: s.plain }))));
+
+/* --- 검색엔진용 파일 --- */
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemap.map((x) => `  <url><loc>${e(x.loc)}</loc><lastmod>${x.lastmod}</lastmod><priority>${x.priority}</priority></url>`).join('\n')}
+</urlset>
+`);
+write('robots.txt', `# ${config.title}
+User-agent: *
+Allow: ${BASE}
+Disallow: ${BASE}admin/
+
+Sitemap: ${abs('sitemap.xml')}
+`);
+write('site.webmanifest', JSON.stringify({
+  name: config.title, short_name: config.brand, lang: 'ko', start_url: BASE, scope: BASE, display: 'standalone',
+  background_color: '#f5efe3', theme_color: '#1d3a2f',
+  icons: [{ src: u('assets/img/apple-touch-icon.png'), sizes: '180x180', type: 'image/png' }, { src: u('assets/img/icon-512.png'), sizes: '512x512', type: 'image/png' }],
+}, null, 2));
+
+console.log(`🏠 홈페이지 생성 완료 → _site/ (이야기 페이지 ${stories.length}개, 사이트맵 주소 ${sitemap.length}개)`);

@@ -1,0 +1,26 @@
+{
+  "title": "JAMES의 인생 이야기 387",
+  "brand": "JAMES 387",
+  "sloganEn": "387 Stories, One Life",
+  "sloganKo": "387개의 이야기, 하나의 인생",
+  "description": "JAMES CHO가 스레드에 연재하는 인생 에세이 387편을 한곳에 모아 영구히 보관하는 공식 홈페이지입니다. 가족과 사랑, 삶의 지혜, 딸에게 전하는 이야기를 만나보세요.",
+  "author": "JAMES CHO",
+  "goal": 387,
+  "siteUrl": "https://iscorp0811-gmail.github.io",
+  "basePath": "/james387/",
+  "threadsHandle": "jamescho8871",
+  "threadsUrl": "https://www.threads.com/@jamescho8871",
+  "authorPhoto": "",
+  "showSamples": true,
+  "github": {
+    "owner": "iscorp0811-gmail",
+    "repo": "james387",
+    "branch": "main"
+  },
+  "analytics": {
+    "goatcounter": "",
+    "ga4": ""
+  },
+  "searchConsoleVerification": "",
+  "naverSiteVerification": ""
+}
