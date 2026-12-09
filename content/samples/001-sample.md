@@ -3,7 +3,7 @@
 제목: [예시] 홈페이지 기능 확인용 첫 번째 글
 주제: 가족과 사랑, 삶의 지혜
 작성일: 2026-12-01
-스레드주소: https://www.threads.com/@jamescho8871
+스레드주소: https://www.threads.com/@seongoh.cho
 공개: 예
 추천: 예
 딸에게: 예

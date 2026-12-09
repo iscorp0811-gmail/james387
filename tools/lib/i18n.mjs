@@ -77,7 +77,7 @@ export function loadTranslations(root, config, koStories, koPages) {
   for (const r of raw) {
     const where = r.src;
     const lang = String(r.lang || '').trim().toLowerCase();
-    if (!FOREIGN.includes(lang)) { errors.push(`[${where}] 언어 '${r.lang}'은(는) 지원하지 않습니다. (en, ja, id, es, tl)`); continue; }
+    if (!FOREIGN.includes(lang)) { errors.push(`[${where}] 언어 '${r.lang}'은(는) 지원하지 않습니다. (${FOREIGN.join(', ')})`); continue; }
     if (r.folderLang && r.folderLang !== lang) { errors.push(`[${where}] 폴더(${r.folderLang})와 '언어: ${lang}'이 다릅니다.`); continue; }
     const status = parseTStatus(r.status);
     if (!status) { errors.push(`[${where}] '상태'는 초안 / 검토완료 / 공개 중 하나로 적어 주세요. (지금: ${r.status})`); continue; }

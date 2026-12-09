@@ -145,7 +145,7 @@ export function checkStory(r, goal = 387) {
 /**
  * 여러 편을 한꺼번에 등록하기 전 점검 (예: 기존 원고 001~130번)
  * @param results checkStory() 결과 목록 (story 에 원래 칸 값 stage 가 있으면 함께 봅니다)
- * @param opts { expected: 130, used: Set(이미 등록된 번호), handle: 'jamescho8871' }
+ * @param opts { expected: 130, used: Set(이미 등록된 번호), handle: 'seongoh.cho' }
  * @returns [{ level: 'error'|'warn'|'info'|'ok', title, items: [] }]
  */
 export function auditBatch(results, { expected = 0, used = new Set(), handle = '' } = {}) {
@@ -166,11 +166,14 @@ export function auditBatch(results, { expected = 0, used = new Set(), handle = '
   const list = (f) => good.filter(f).map((r) => `${pad3(r.story.number)} ${r.story.title || ''}`.trim());
   const noDate = list((r) => !r.story.date);
   if (noDate.length) add('warn', `작성일 없음 ${noDate.length}편 — 실제 작성일을 확인해 주세요(임의로 채우지 않습니다)`, noDate);
-  const reThreads = new RegExp(`^https://www\\.threads\\.(com|net)/@${handle ? handle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '[\\w.]+'}/post/[\\w-]+/?(\\?.*)?$`, 'i');
+  // 스레드 게시물 주소 형식 (어느 계정이든). 이전 계정의 게시물 주소는 원본 기록이므로 그대로 보존합니다.
+  const reThreads = /^https:\/\/(www\.)?threads\.(com|net)\/@([\w.]+)\/post\/[\w-]+\/?(\?.*)?$/i;
   const noThreads = list((r) => !r.story.threads);
   const badThreads = list((r) => r.story.threads && !reThreads.test(r.story.threads));
+  const oldAccount = handle ? list((r) => { const m = reThreads.exec(r.story.threads || ''); return !!m && m[3].toLowerCase() !== handle.toLowerCase(); }) : [];
   if (noThreads.length) add('warn', `스레드 원문 주소 없음 ${noThreads.length}편`, noThreads);
   if (badThreads.length) add('warn', `스레드 주소 형식 확인 필요 ${badThreads.length}편 (https://www.threads.com/@${handle || '아이디'}/post/… 형태)`, badThreads);
+  if (oldAccount.length) add('info', `이전 스레드 계정의 게시물 주소 ${oldAccount.length}편 — 원본 기록이므로 그대로 보존합니다`, oldAccount);
   const noTopic = list((r) => !r.story.topics.length);
   if (noTopic.length) add('warn', `주제 없음 ${noTopic.length}편`, noTopic);
   const shortBody = list((r) => String(r.story.body || '').replace(/\s/g, '').length < 80);
