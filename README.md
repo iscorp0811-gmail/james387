@@ -2,7 +2,7 @@
 JAMES의 인생 이야기 387 공식 홈페이지
 
 > **JAMES 387** — *387 Stories, One Life* · 387개의 이야기, 하나의 인생
-> 운영자: JAMES CHO · 스레드 [@jamescho8871](https://www.threads.com/@jamescho8871)
+> 운영자: JAMES CHO · 스레드 [@seongoh.cho](https://www.threads.com/@seongoh.cho)
 > 주소: https://iscorp0811-gmail.github.io/james387/
 
 스레드에서 연재하는 인생 이야기를 번호(001~387)를 붙여 영구 보관하고,
@@ -39,7 +39,7 @@ tools/            ← 홈페이지 생성기·검사 도구 (외부 라이브러
 | FOR MY DAUGHTER 딸에게 | `/james387/for-my-daughter/` |
 | ABOUT JAMES 작가 소개 | `/james387/about/` |
 | BOOKS 전자책 | `/james387/books/` |
-| THREADS 스레드 | https://www.threads.com/@jamescho8871 |
+| THREADS 스레드 | https://www.threads.com/@seongoh.cho |
 | 운영자 도구 (검색 비노출) | `/james387/admin/` · 새 글 쓰기 `/james387/admin/write/` · 일괄 등록 `/james387/admin/import/` |
 
 ## 개발자용 명령 (선택)
