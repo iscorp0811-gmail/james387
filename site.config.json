@@ -41,6 +41,9 @@
     },
     "tl": {
       "public": false
+    },
+    "vi": {
+      "public": false
     }
   },
   "github": {
@@ -53,5 +56,7 @@
     "ga4": ""
   },
   "searchConsoleVerification": "",
-  "naverSiteVerification": ""
+  "naverSiteVerification": "",
+  "contactEmail": "",
+  "newsletterUrl": ""
 }

@@ -40,6 +40,7 @@ tools/            ← 홈페이지 생성기·검사 도구 (외부 라이브러
 | ABOUT JAMES 작가 소개 | `/james387/about/` |
 | BOOKS 전자책 | `/james387/books/` |
 | THREADS 스레드 | https://www.threads.com/@seongoh.cho |
+| SUBSCRIBE 새 글 소식 받기 | `/james387/subscribe/` · RSS `/james387/feed.xml` |
 | 운영자 도구 (검색 비노출) | `/james387/admin/` · 새 글 쓰기 `/james387/admin/write/` · 일괄 등록 `/james387/admin/import/` |
 
 ## 개발자용 명령 (선택)
@@ -57,7 +58,7 @@ node tools/csv-to-md.mjs 파일.csv   # CSV → 원고 파일 변환
 
 - 글의 저작권은 작가(JAMES CHO)에게 있습니다.
 - 디자인 그래픽(로고, 원고지, 책 표지, 대표 이미지)은 이 프로젝트에서 직접 제작했습니다.
-- 글꼴: Pretendard(SIL OFL 1.1, 사이트에 포함), Noto Serif KR · Cormorant Garamond(SIL OFL 1.1, Google Fonts).
+- 글꼴: Pretendard(SIL OFL 1.1, 사이트에 포함), Noto Serif KR · Cormorant Garamond · (베트남어 페이지) Be Vietnam Pro · Noto Serif (SIL OFL 1.1, Google Fonts).
 - 방문자 개인정보를 수집하지 않으며, 결제 기능이 없습니다. 읽기 설정(글자 크기)과 작성 중인 원고는 방문자 기기에만 저장됩니다.
 
 ## V4 — 다국어 기반 (2026-12-06)
@@ -67,3 +68,13 @@ node tools/csv-to-md.mjs 파일.csv   # CSV → 원고 파일 변환
 - 운영자 화면: `/admin/translations/` (번역 상태·양식·비교), 내보내기: `node tools/export.mjs` 또는 Actions “원문·번역 내보내기”
 - 원고 묶음 점검: `node tools/check-stories.mjs 130`
 - 설명서: `docs/다국어-구조-설명서.md`, `docs/운영자-사용설명서.md` 11장, 검사 결과: `docs/V4-검사-보고서.md`
+
+## V4.1 — 홈페이지 중심 운영 (2026-12-09)
+
+- 베트남어 추가 → 총 7개 언어 기반: `/james387/vi/` (준비 중 · 검색 제외)
+- 새 글 소식 받기 페이지 `/subscribe/` · RSS `feed.xml` · 푸터 “홈페이지 주소 복사”
+- 홈 검색칸(번호·낱말), 목록에서 번호로 바로 가기, 문장 카드 만들기(독자 기기에서 PNG 생성)
+- 전자책 페이지 “준비하고 있는 책” 안내, 선택 설정 `contactEmail` · `newsletterUrl` (비우면 숨김)
+- 스레드 공유 주소를 Meta 공식 형식(`threads.com/intent/post`)으로 교체, 운영 양식의 계정 표기 @seongoh.cho 로 통일 (과거 게시물 주소는 보존)
+- 이야기 페이지에 BreadcrumbList 구조화 데이터 추가
+- 설명서: `docs/운영자-사용설명서.md` 12장, 검사 결과: `docs/V4.1-검사-보고서.md`

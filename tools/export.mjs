@@ -5,7 +5,7 @@
  *   node tools/export.mjs --all      → 초안 번역까지 포함
  * 만들어지는 파일
  *   한국어-원문.csv / 한국어-원문.md
- *   번역-<언어>.csv / 번역-<언어>.md   (en, ja, id, es, tl)
+ *   번역-<언어>.csv / 번역-<언어>.md   (en, ja, id, es, tl, vi)
  *   james387-data.json                 (모든 내용을 한 파일에)
  * CSV 는 엑셀에서 한글이 깨지지 않도록 UTF-8 BOM 으로 저장합니다.
  * exports/ 폴더는 저장소에 올라가지 않습니다(.gitignore).

@@ -143,6 +143,8 @@ const ICON = {
   arrowL: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>',
   arrowR: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
   ext: '<svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  rss: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/></g><circle cx="6" cy="18" r="1.6" fill="currentColor"/></svg>',
+  card: '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/></g></svg>',
   search: '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
 const ORNAMENT = '<div class="ornament" aria-hidden="true"><span></span><svg viewBox="0 0 40 12" width="40" height="12"><path d="M0 6h14M26 6h14" stroke="currentColor" stroke-width="1"/><path d="M20 1l5 5-5 5-5-5z" fill="none" stroke="currentColor" stroke-width="1"/></svg><span></span></div>';
@@ -204,14 +206,16 @@ ${config.naverSiteVerification ? `<meta name="naver-site-verification" content="
 <link rel="icon" href="${u('assets/img/favicon.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${u('assets/img/apple-touch-icon.png')}">
 <link rel="manifest" href="${u('site.webmanifest')}">
+<link rel="alternate" type="application/rss+xml" title="${e(config.title)} — 새 이야기" href="${u('feed.xml')}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${u('assets/fonts/pretendard/pretendardvariable-dynamic-subset.css')}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;600;700&display=swap">
 ${lang === 'ja' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap">' : ''}
+${lang === 'vi' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,500&display=swap">' : ''}
 <link rel="stylesheet" href="${u('assets/css/style.css')}?v=${ASSET_V}">
 <script>document.documentElement.className+=' js';try{var p=JSON.parse(localStorage.getItem('j387-reader')||'{}'),d=document.documentElement;if(p.size)d.setAttribute('data-size',p.size);if(p.font)d.setAttribute('data-font',p.font)}catch(_){}</script>
-${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
+${(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 ${analyticsTags()}
 </head>
 <body data-section="${section}">
@@ -245,6 +249,11 @@ ${body}
       ${NAV.slice(1).map((n) => `<li><a href="${u(n.href)}">${n.ko}</a></li>`).join('')}
       <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a></li>
     </ul>
+    <div class="footer-share" data-share data-url="${e(abs(''))}" data-title="${e(config.title)}">
+      <button type="button" class="btn btn-ghost btn-sm" data-copy>${ICON.link} 홈페이지 주소 복사</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-native-share hidden>${ICON.share} 공유하기</button>
+      <a class="btn btn-ghost btn-sm" href="${u('subscribe/')}">${ICON.rss} 새 글 소식 받기</a>
+    </div>
     <p class="copyright">© ${YEAR} ${e(config.author)}. 이 홈페이지의 모든 글은 작가의 저작물이며, 무단 전재와 복제를 금합니다. 공유는 링크로 해 주세요.</p>
   </div>`}
 </footer>
@@ -407,6 +416,15 @@ const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p),
   </div>
 </section>
 
+<section class="section quick-find-band">
+  <div class="wrap narrow">
+    <form class="quick-find" role="search" action="${u('stories/')}" method="get">
+      <label class="search-box"><span class="sr-only">번호 또는 낱말로 이야기 찾기</span>${ICON.search}<input type="search" name="q" placeholder="번호(예: 12) 또는 낱말(예: 아버지)로 찾기" autocomplete="off" enterkeyhint="search"></label>
+      <button type="submit" class="btn btn-green">찾기</button>
+    </form>
+  </div>
+</section>
+
 <section class="section">
   <div class="wrap">
     <div class="section-head"><p class="kicker">Latest</p><h2>최신 인생 이야기</h2><a class="more" href="${u('stories/?sort=latest')}">전체 보기 ${ICON.arrowR}</a></div>
@@ -473,10 +491,13 @@ ${featured.length ? `<section class="section featured-band">
   <div class="wrap threads-inner reveal">
     <div>
       <p class="kicker">Threads</p>
-      <h2>새 이야기는 스레드에서 먼저 만나요</h2>
-      <p>매일의 이야기가 스레드에 먼저 실리고, 이곳에 번호를 달고 차곡차곡 보관됩니다.</p>
+      <h2>스레드에서 함께 이야기 나눠요</h2>
+      <p>새 이야기는 스레드에서 독자분들과 먼저 나누고, 이곳 홈페이지에 번호를 달아 오래도록 보관합니다.</p>
     </div>
-    <a class="btn btn-gold" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} @${e(config.threadsHandle)} 팔로우</a>
+    <div class="threads-actions">
+      <a class="btn btn-gold" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} @${e(config.threadsHandle)} 팔로우</a>
+      <a class="btn btn-line" href="${u('subscribe/')}">${ICON.rss} 새 글 소식 받기</a>
+    </div>
   </div>
 </section>`;
 
@@ -512,6 +533,7 @@ ${featured.length ? `<section class="section featured-band">
       </div>
       <input type="hidden" name="topic" value="">
     </form>
+    <p class="jump" data-jump hidden></p>
     <p class="result-count" aria-live="polite" data-result-count>전체 ${fmtNum(stories.length)}편</p>` : ''}
     ${stories.length ? storyList(stories, { headingTag: 'h2' }) : emptyNote('아직 등록된 이야기가 없습니다.')}
     <p class="no-result" hidden>찾으시는 이야기가 없습니다. 다른 낱말로 검색해 보세요.</p>
@@ -554,10 +576,24 @@ stories.forEach((s, i) => {
       <div class="share" data-share data-title="${e(shareText)}" data-url="${e(abs(`stories/${s.id}/`))}">
         <button type="button" class="btn btn-line" data-copy>${ICON.link} 링크 복사</button>
         <button type="button" class="btn btn-line" data-native-share hidden>${ICON.share} 공유하기</button>
-        <a class="btn btn-line" href="https://www.threads.net/intent/post?text=${encodeURIComponent(shareText + '\n' + abs(`stories/${s.id}/`))}" target="_blank" rel="noopener">${ICON.threads} 스레드에 공유</a>
+        <button type="button" class="btn btn-line" data-card-open>${ICON.card} 문장 카드 만들기</button>
+        <a class="btn btn-line" href="https://www.threads.com/intent/post?text=${encodeURIComponent(shareText)}&amp;url=${encodeURIComponent(abs(`stories/${s.id}/`))}" target="_blank" rel="noopener">${ICON.threads} 스레드에 공유</a>
       </div>
     </div>
   </div>
+  <dialog class="card-dialog" data-card data-no="${s.id}" data-title="${e(s.title)}" data-site="${e(abs('').replace(/^https?:\/\//, '').replace(/\/$/, ''))}" data-author="${e(config.author)}">
+    <form method="dialog" class="card-form">
+      <h2>문장 카드 만들기</h2>
+      <p class="card-help">마음에 남은 문장을 고르거나 적어 주세요. 그림 파일로 저장해 스레드·카카오톡에 올릴 수 있습니다. (이 기기 안에서만 만들어지며 어디에도 전송되지 않습니다)</p>
+      <label class="field"><span>카드에 넣을 문장 <small>(120자 이내 권장)</small></span><textarea rows="4" maxlength="200" data-card-text></textarea></label>
+      <canvas width="1080" height="1350" data-card-canvas aria-label="문장 카드 미리보기"></canvas>
+      <div class="writer-steps">
+        <button type="button" class="btn btn-gold" data-card-save>그림으로 저장</button>
+        <button type="button" class="btn btn-line" data-card-share hidden>${ICON.share} 바로 공유</button>
+        <button value="close" class="btn btn-line">닫기</button>
+      </div>
+    </form>
+  </dialog>
   <nav class="pager wrap narrow" aria-label="이전 글, 다음 글">
     ${prev ? `<a class="pager-link prev" href="${storyUrl(prev)}" rel="prev"><span class="pager-dir">${ICON.arrowL} 이전 이야기</span><span class="pager-title"><em>${prev.id}</em> ${e(prev.title)}</span></a>` : '<span class="pager-link empty"></span>'}
     ${next ? `<a class="pager-link next" href="${storyUrl(next)}" rel="next"><span class="pager-dir">다음 이야기 ${ICON.arrowR}</span><span class="pager-title"><em>${next.id}</em> ${e(next.title)}</span></a>` : '<span class="pager-link empty"></span>'}
@@ -569,15 +605,19 @@ stories.forEach((s, i) => {
     title: `${s.id}. ${s.title}`,
     description: s.excerpt,
     pathName: `stories/${s.id}/`,
-    body, section: 'stories', ogType: 'article', image: s.image, noindex: s.sample,
-    jsonLd: {
+    body, section: 'stories', ogType: 'article', image: s.image, noindex: s.sample, scripts: ['assets/js/card.js'],
+    jsonLd: [{
       '@context': 'https://schema.org', '@type': 'BlogPosting',
       headline: s.title, description: s.excerpt, inLanguage: 'ko-KR',
       datePublished: s.date || undefined, author: personLd,
       mainEntityOfPage: abs(`stories/${s.id}/`), position: s.number,
       isPartOf: { '@type': 'CreativeWorkSeries', name: config.title, url: abs('stories/') },
       image: s.image ? ORIGIN + resolveAsset(s.image) : abs('assets/img/og-image.png'),
-    },
+    }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '홈', item: abs('') },
+      { '@type': 'ListItem', position: 2, name: '인생 이야기', item: abs('stories/') },
+      { '@type': 'ListItem', position: 3, name: `${s.id}. ${s.title}`, item: abs(`stories/${s.id}/`) },
+    ] }],
   }));
   if (!s.sample) addSitemap(`stories/${s.id}/`, s.date, '0.8');
 });
@@ -659,14 +699,70 @@ stories.forEach((s, i) => {
       ${b.link ? `<a class="btn btn-green" href="${e(b.link)}" target="_blank" rel="noopener">판매처에서 보기 ${ICON.ext}</a>` : ''}
     </div>`).join('')
     : `<div class="book reveal" aria-label="전자책 출간 준비 중">${cover('JAMES의<br>인생 이야기', '387 Stories, One Life')}<p class="book-status"><span class="dot"></span> 출간 준비 중</p></div>`;
+  const plans = [
+    ['전자책 「JAMES의 인생 이야기」', '387편을 주제별로 다시 다듬어 엮는 첫 책'],
+    ['주제별 에세이 모음집', '가족과 사랑, 삶의 지혜 등 주제 하나를 깊이 담은 작은 책'],
+    ['다국어 전자책', '검토를 마친 번역으로 만드는 영어·일본어·베트남어 등 외국어판'],
+    ['감성 문장 카드', '오래 남는 한 문장을 골라 엮는 카드 모음'],
+  ];
   const body = `${pageHead({ kicker: 'Books', title: e(p.title || '전자책'), lead: e(p.subtitle) })}
 <section class="section tight"><div class="wrap narrow">
   <div class="book-shelf">${shelf}</div>
+  <div class="plan-box reveal">
+    <h2 class="list-h">준비하고 있는 책 <small>모두 준비 중</small></h2>
+    <ol class="plan-list" role="list">${plans.map(([t, d], i) => `<li><span class="plan-no">${String(i + 1).padStart(2, '0')}</span><span><strong>${t}</strong><span>${d}</span></span><em>준비 중</em></li>`).join('')}</ol>
+    <p class="plan-note">출간 소식은 <a href="${u('subscribe/')}">새 글 소식 받기</a>와 스레드에서 가장 먼저 알려 드립니다.${config.contactEmail ? ` 출판·제휴 문의는 <a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a> 으로 보내 주세요.` : ''}</p>
+  </div>
   <div class="prose signed">${mdPage(p)}</div>
   <div class="center-actions"><a class="btn btn-green" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 출간 소식은 스레드에서</a></div>
 </div></section>`;
   write('books/index.html', layout({ title: p.title || '전자책', description: `${p.subtitle || 'JAMES의 인생 이야기 387 전자책 출간 준비 공간입니다.'} 현재 출간 준비 중입니다.`, pathName: 'books/', body, section: 'books' }));
   addSitemap('books/', BUILD_DATE, '0.5');
+}
+
+/* --- V4.1 새 글 소식 받기 (무료 · 개인정보 수집 없음) --- */
+{
+  const feedUrl = abs('feed.xml');
+  const body = `${pageHead({ kicker: 'Subscribe', title: '새 글 소식 받기', lead: '새 이야기가 홈페이지에 실리면 바로 알 수 있는 방법들입니다. 모두 무료이며, 이 홈페이지는 이메일이나 연락처를 따로 모으지 않습니다.' })}
+<section class="section tight"><div class="wrap narrow">
+  <ol class="sub-ways" role="list">
+    <li class="sub-way reveal"><h2>${ICON.threads} 스레드 팔로우 <small>가장 쉬운 방법</small></h2>
+      <p>스레드 앱에서 <strong>@${e(config.threadsHandle)}</strong> 를 팔로우하시면 새 이야기 소식이 피드에 올라옵니다.</p>
+      <div class="center-actions left"><a class="btn btn-gold" href="https://www.threads.com/intent/follow?username=${encodeURIComponent(config.threadsHandle)}" target="_blank" rel="noopener">${ICON.threads} 팔로우하기</a><a class="btn btn-line" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">프로필 보기 ${ICON.ext}</a></div></li>
+    ${config.newsletterUrl ? `<li class="sub-way reveal"><h2>✉️ 이메일로 받기</h2><p>새 이야기를 이메일로 받아 보실 수 있습니다.</p><div class="center-actions left"><a class="btn btn-green" href="${e(config.newsletterUrl)}" target="_blank" rel="noopener">이메일 구독 신청 ${ICON.ext}</a></div></li>` : ''}
+    <li class="sub-way reveal"><h2>${ICON.rss} RSS 구독 <small>뉴스 앱·피드 리더 사용 시</small></h2>
+      <p>Feedly, Inoreader 같은 피드 리더 앱에 아래 주소를 넣으면 새 이야기가 자동으로 모입니다.</p>
+      <div class="copy-row" data-share data-url="${e(feedUrl)}" data-title="${e(config.title)} RSS"><code>${e(feedUrl)}</code><button type="button" class="btn btn-line btn-sm" data-copy>${ICON.link} 주소 복사</button></div></li>
+    <li class="sub-way reveal"><h2>🔖 즐겨찾기 · 홈 화면에 추가</h2>
+      <p>휴대폰 브라우저의 <strong>공유</strong> 또는 <strong>⋮ 메뉴</strong>에서 <em>홈 화면에 추가</em>를 누르면 앱처럼 바로 열 수 있습니다.</p>
+      <div class="copy-row" data-share data-url="${e(abs(''))}" data-title="${e(config.title)}"><code>${e(abs(''))}</code><button type="button" class="btn btn-line btn-sm" data-copy>${ICON.link} 주소 복사</button><button type="button" class="btn btn-line btn-sm" data-native-share hidden>${ICON.share} 공유</button></div></li>
+  </ol>
+  ${config.contactEmail ? `<p class="plan-note">출판·제휴 문의: <a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a></p>` : ''}
+</div></section>`;
+  write('subscribe/index.html', layout({ title: '새 글 소식 받기', description: `${config.title}의 새 이야기 소식을 스레드 팔로우, RSS 등 무료 방법으로 받아 보세요.`, pathName: 'subscribe/', body }));
+  addSitemap('subscribe/', BUILD_DATE, '0.4');
+
+  const items = [...real].sort(byLatest).slice(0, 50);
+  const rfc = (d) => new Date(`${d || BUILD_DATE}T09:00:00+09:00`).toUTCString();
+  write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>${e(config.title)}</title>
+  <link>${e(abs(''))}</link>
+  <atom:link href="${e(feedUrl)}" rel="self" type="application/rss+xml"/>
+  <description>${e(config.description)}</description>
+  <language>ko-KR</language>
+  <lastBuildDate>${rfc(BUILD_DATE)}</lastBuildDate>
+${items.map((x) => `  <item>
+    <title>${e(`${x.id}. ${x.title}`)}</title>
+    <link>${e(abs(`stories/${x.id}/`))}</link>
+    <guid isPermaLink="true">${e(abs(`stories/${x.id}/`))}</guid>
+    <pubDate>${rfc(x.date)}</pubDate>
+    <description>${e(x.excerpt)}</description>
+  </item>`).join('\n')}
+</channel>
+</rss>
+`);
 }
 
 /* --- 404 --- */
@@ -807,7 +903,7 @@ write('site.webmanifest', JSON.stringify({
 console.log(`🏠 홈페이지 생성 완료 → _site/ (이야기 페이지 ${stories.length}개, 사이트맵 주소 ${sitemap.length}개)`);
 
 /* ================================================================
-   V4 — 외국어 페이지 (en · ja · id · es · tl)
+   V4 — 외국어 페이지 (en · ja · id · es · tl · vi)
    · 언어가 공개(site.config.json languages.<언어>.public = true)되기 전에는
      "준비 중" 안내 페이지만 만들고 검색엔진에서 제외(noindex)합니다.
    · 공개된 언어에서도 "상태: 공개"인 번역만 화면에 나옵니다.
@@ -1022,7 +1118,7 @@ ${ko.map((s) => `<tr><td>${s.id}</td><td class="tr-title">${e(s.title)}${s.sampl
   };
   const gh = config.github || {};
   const ghBase = `https://github.com/${gh.owner}/${gh.repo}`;
-  const body = `${pageHead({ kicker: 'Admin · Languages', title: '번역 현황과 도구', lead: '한국어 원문을 기준으로 다섯 언어의 번역 상태를 확인합니다. 이 화면에는 번역 <strong>상태</strong>만 나오며, 공개 전 번역 본문은 홈페이지에 싣지 않습니다.' })}
+  const body = `${pageHead({ kicker: 'Admin · Languages', title: '번역 현황과 도구', lead: `한국어 원문을 기준으로 ${FOREIGN.length}개 외국어의 번역 상태를 확인합니다. 이 화면에는 번역 <strong>상태</strong>만 나오며, 공개 전 번역 본문은 홈페이지에 싣지 않습니다.` })}
 <section class="section tight"><div class="wrap">
   <p class="admin-status">홈페이지 진행률은 <strong>한국어 공개 원고 ${fmtNum(real.length)}편 / ${fmtNum(config.goal)}편</strong> 기준입니다. 같은 이야기가 여러 언어로 번역되어도 한 편으로 셉니다.</p>
   <h2 class="tr-h">언어별 현황</h2>

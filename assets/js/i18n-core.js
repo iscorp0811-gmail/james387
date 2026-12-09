@@ -16,6 +16,7 @@ export const LANGS = [
   { code: 'id', name: 'Bahasa Indonesia', ko: '인도네시아어', html: 'id', og: 'id_ID', short: 'ID' },
   { code: 'es', name: 'Español', ko: '스페인어', html: 'es', og: 'es_ES', short: 'ES' },
   { code: 'tl', name: 'Tagalog', ko: '타갈로그어', html: 'tl', og: 'tl_PH', short: 'TL' },
+  { code: 'vi', name: 'Tiếng Việt', ko: '베트남어', html: 'vi', og: 'vi_VN', short: 'VI' },
 ];
 export const FOREIGN = LANGS.filter((l) => l.code !== 'ko').map((l) => l.code);
 export const langInfo = (code) => LANGS.find((l) => l.code === code);

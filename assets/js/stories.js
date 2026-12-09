@@ -14,6 +14,7 @@
   var countEl = document.querySelector('[data-result-count]');
   var noResult = document.querySelector('.no-result');
   var moreBtn = document.querySelector('[data-more]');
+  var jumpEl = document.querySelector('[data-jump]');
   var brand = document.querySelector('.brand');
   var base = brand ? brand.getAttribute('href') : '/'; // 예: /james387/
   var index = null; // 본문 검색용 { 번호: 텍스트 }
@@ -97,6 +98,19 @@
       countEl.textContent = (q ? '‘' + input.value.trim() + '’ 검색 결과 ' : label || '전체 ') + matched.length + '편';
     }
     if (noResult) noResult.hidden = matched.length > 0;
+    // V4.1 번호로 바로 가기: "12" "012" "12번" 처럼 입력하면 그 이야기로 가는 단추를 보여 줍니다.
+    if (jumpEl) {
+      var num = input.value.trim().replace(/\s*(번|편)$/, '').replace(/^no\.?\s*/i, '');
+      if (/^\d{1,3}$/.test(num) && +num >= 1) {
+        var hit = rows.filter(function (r) { return r.getAttribute('data-n') === String(+num); })[0];
+        var id = ('00' + (+num)).slice(-3);
+        if (hit) {
+          var a = hit.querySelector('a');
+          jumpEl.innerHTML = '<a class="btn btn-gold" href="' + esc(a.getAttribute('href')) + '">No.' + id + ' 「' + esc(hit._title) + '」 바로 가기</a>';
+        } else jumpEl.textContent = id + '번 이야기는 아직 홈페이지에 등록되지 않았습니다.';
+        jumpEl.hidden = false;
+      } else jumpEl.hidden = true;
+    }
     if (moreBtn) {
       moreBtn.hidden = matched.length <= shown;
       moreBtn.textContent = '더 보기 (' + Math.min(PAGE, matched.length - shown) + '편 더)';
