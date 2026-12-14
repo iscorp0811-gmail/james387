@@ -26,24 +26,33 @@
   "authorPhoto": "images/author/james-cho",
   "authorPhotoAlt": "햇살이 드는 창가 테이블에 앉아 턱을 괴고 창밖을 바라보며 사색하는 JAMES CHO",
   "showSamples": false,
+  "bodyFonts": {
+    "ko": "Noto Sans KR",
+    "ja": "Zen Kaku Gothic New",
+    "en": "Inter",
+    "es": "Inter",
+    "id": "Inter",
+    "tl": "Inter",
+    "vi": "Be Vietnam Pro"
+  },
   "languages": {
     "en": {
-      "public": false
+      "public": true
     },
     "ja": {
-      "public": false
+      "public": true
     },
     "id": {
-      "public": false
+      "public": true
     },
     "es": {
-      "public": false
+      "public": true
     },
     "tl": {
-      "public": false
+      "public": true
     },
     "vi": {
-      "public": false
+      "public": true
     }
   },
   "github": {

@@ -126,6 +126,14 @@ function langSwitch(cur, koPath, t) {
   const label = cur === 'ko' ? KO_UI.language : (t && t.language) || 'Language';
   return `<details class="lang-switch"><summary aria-label="${e(label)} — Language">${ICON.globe}<span class="ls-cur">${langInfoOf(cur).short}</span></summary><ul class="ls-list" role="list">${items}</ul></details>`;
 }
+/* 본문 글꼴: site.config.json → "bodyFonts" 에서 언어별로 한 번에 바꿀 수 있음 (Google Fonts 무료 글꼴 이름, Pretendard 는 내장) */
+function bodyFontTags(lang) {
+  const fam = config.bodyFonts && config.bodyFonts[lang];
+  if (!fam) return '';
+  const link = /^pretendard$/i.test(fam) ? '' : `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@400;500;700&display=swap">`;
+  const stack = /^pretendard$/i.test(fam) ? "'Pretendard Variable', Pretendard" : `'${fam.replace(/'/g, '')}', 'Pretendard Variable'`;
+  return `${link}<style>html[lang="${lang}"]{--f-sans:${stack}, -apple-system, 'Segoe UI', Roboto, sans-serif;}</style>`;
+}
 const langInfoOf = (c) => LANGS.find((l) => l.code === c);
 function hreflangTags(koPath) {
   const vers = [{ hl: 'ko', href: abs(koPath) }];
@@ -214,6 +222,7 @@ ${config.naverSiteVerification ? `<meta name="naver-site-verification" content="
 ${lang === 'ja' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap">' : ''}
 ${lang === 'vi' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,500&display=swap">' : ''}
 <link rel="stylesheet" href="${u('assets/css/style.css')}?v=${ASSET_V}">
+${bodyFontTags(lang)}
 <script>document.documentElement.className+=' js';try{var p=JSON.parse(localStorage.getItem('j387-reader')||'{}'),d=document.documentElement;if(p.size)d.setAttribute('data-size',p.size);}catch(_){}</script>
 ${(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 ${analyticsTags()}
