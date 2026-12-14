@@ -40,7 +40,7 @@
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
 
-  /* 읽기 설정: 글자 크기·서체 (이 기기에만 저장) */
+  /* 읽기 설정: 글자 크기 (이 기기에만 저장 — 다음 방문에도 유지) */
   function loadPrefs() { try { return JSON.parse(localStorage.getItem('j387-reader') || '{}'); } catch (_) { return {}; } }
   function savePrefs(p) { try { localStorage.setItem('j387-reader', JSON.stringify(p)); } catch (_) {} }
   document.querySelectorAll('[data-size-step]').forEach(function (btn) {
@@ -53,16 +53,6 @@
       toast('글자 크기 ' + ['작게', '보통', '조금 크게', '크게', '아주 크게'][size + 1]);
     });
   });
-  document.querySelectorAll('[data-font-toggle]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var p = loadPrefs();
-      p.font = p.font === 'serif' ? '' : 'serif';
-      if (p.font) doc.setAttribute('data-font', p.font); else doc.removeAttribute('data-font');
-      savePrefs(p);
-      toast(p.font ? '본문을 명조체로 보여 드립니다' : '본문을 고딕체로 보여 드립니다');
-    });
-  });
-
   /* 읽은 만큼 금빛 막대 */
   var bar = document.querySelector('.read-progress span');
   var article = document.querySelector('.prose');

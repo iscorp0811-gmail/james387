@@ -126,6 +126,14 @@ function langSwitch(cur, koPath, t) {
   const label = cur === 'ko' ? KO_UI.language : (t && t.language) || 'Language';
   return `<details class="lang-switch"><summary aria-label="${e(label)} — Language">${ICON.globe}<span class="ls-cur">${langInfoOf(cur).short}</span></summary><ul class="ls-list" role="list">${items}</ul></details>`;
 }
+/* 본문 글꼴: site.config.json → "bodyFonts" 에서 언어별로 한 번에 바꿀 수 있음 (Google Fonts 무료 글꼴 이름, Pretendard 는 내장) */
+function bodyFontTags(lang) {
+  const fam = config.bodyFonts && config.bodyFonts[lang];
+  if (!fam) return '';
+  const link = /^pretendard$/i.test(fam) ? '' : `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@400;500;700&display=swap">`;
+  const stack = /^pretendard$/i.test(fam) ? "'Pretendard Variable', Pretendard" : `'${fam.replace(/'/g, '')}', 'Pretendard Variable'`;
+  return `${link}<style>html[lang="${lang}"]{--f-sans:${stack}, -apple-system, 'Segoe UI', Roboto, sans-serif;}</style>`;
+}
 const langInfoOf = (c) => LANGS.find((l) => l.code === c);
 function hreflangTags(koPath) {
   const vers = [{ hl: 'ko', href: abs(koPath) }];
@@ -214,7 +222,8 @@ ${config.naverSiteVerification ? `<meta name="naver-site-verification" content="
 ${lang === 'ja' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap">' : ''}
 ${lang === 'vi' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,500&display=swap">' : ''}
 <link rel="stylesheet" href="${u('assets/css/style.css')}?v=${ASSET_V}">
-<script>document.documentElement.className+=' js';try{var p=JSON.parse(localStorage.getItem('j387-reader')||'{}'),d=document.documentElement;if(p.size)d.setAttribute('data-size',p.size);if(p.font)d.setAttribute('data-font',p.font)}catch(_){}</script>
+${bodyFontTags(lang)}
+<script>document.documentElement.className+=' js';try{var p=JSON.parse(localStorage.getItem('j387-reader')||'{}'),d=document.documentElement;if(p.size)d.setAttribute('data-size',p.size);}catch(_){}</script>
 ${(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 ${analyticsTags()}
 </head>
@@ -279,7 +288,7 @@ function storyRow(s, { headingTag = 'h3' } = {}) {
     <span class="story-main">
       <${headingTag} class="story-title"><span class="sr-only">${s.number}번 이야기, </span>${e(s.title)}</${headingTag}>
       <span class="story-excerpt">${e(s.excerpt)}</span>
-      <span class="story-meta">${s.topics.map((x) => `<span>${topicOf(x).name}</span>`).join('')}${s.date ? `<time datetime="${s.date}">${fmtDate(s.date)}</time>` : ''}${sampleBadge(s)}</span>
+      <span class="story-meta">${s.topics.map((x) => `<span>${topicOf(x).name}</span>`).join('')}${sampleBadge(s)}</span>
     </span>
   </a>
 </li>`;
@@ -557,16 +566,15 @@ stories.forEach((s, i) => {
     <div class="wrap narrow">
       <p class="story-number"><span>No.</span>${s.id}</p>
       <h1 class="story-h1">${e(s.title)}</h1>
-      <p class="story-info">${s.topics.map((t) => `<a href="${u(`topics/${t}/`)}">${topicOf(t).name}</a>`).join('')}${s.daughter ? `<a class="gold" href="${u('for-my-daughter/')}">딸에게</a>` : ''}${s.date ? `<time datetime="${s.date}">${fmtShort(s.date)}</time>` : ''}<span>약 ${s.readMin}분</span>${sampleBadge(s)}</p>
+      <p class="story-info">${s.topics.map((t) => `<a href="${u(`topics/${t}/`)}">${topicOf(t).name}</a>`).join('')}${s.daughter ? `<a class="gold" href="${u('for-my-daughter/')}">딸에게</a>` : ''}${sampleBadge(s)}</p>
     </div>
   </header>
   ${img ? `<figure class="story-cover wrap"><img src="${e(img)}" alt="${e(s.title)} 대표 이미지" decoding="async"></figure>` : ''}
   <div class="wrap narrow">
     <div class="reader-tools" role="group" aria-label="읽기 설정">
       <span class="rt-label">글자</span>
-      <button type="button" data-size-step="-1" aria-label="글자 작게">가<sup>−</sup></button>
-      <button type="button" data-size-step="1" aria-label="글자 크게">가<sup>+</sup></button>
-      <button type="button" data-font-toggle aria-label="본문 서체 바꾸기 (명조·고딕)">명조/고딕</button>
+      <button type="button" data-size-step="-1" aria-label="글자 작게">A<sup>−</sup></button>
+      <button type="button" data-size-step="1" aria-label="글자 크게">A<sup>+</sup></button>
     </div>
     ${s.sample ? '<p class="sample-note"><strong>테스트용 예시</strong> — 작가의 실제 원고가 아닙니다.</p>' : ''}
     <div class="prose">${md(s.body)}</div>
@@ -1012,14 +1020,13 @@ function buildForeign() {
   <header class="story-head"><div class="wrap narrow">
     <p class="story-number"><span>No.</span>${tr.id}</p>
     <h1 class="story-h1">${e(tr.title)}</h1>
-    <p class="story-info"><a href="${u(`stories/${tr.id}/`)}" hreflang="ko">${e(t.readOriginal)}</a>${ko.date ? `<time datetime="${ko.date}">${ko.date.replace(/-/g, '.')}</time>` : ''}${ko.sample ? '<span class="badge-sample">TEST SAMPLE</span>' : ''}</p>
+    <p class="story-info"><a href="${u(`stories/${tr.id}/`)}" hreflang="ko">${e(t.readOriginal)}</a>${ko.sample ? '<span class="badge-sample">TEST SAMPLE</span>' : ''}</p>
   </div></header>
   <div class="wrap narrow">
     <div class="reader-tools" role="group" aria-label="${e(t.textLabel)}">
       <span class="rt-label">${e(t.textLabel)}</span>
       <button type="button" data-size-step="-1" aria-label="${e(t.fontSmaller)}">A<sup>−</sup></button>
       <button type="button" data-size-step="1" aria-label="${e(t.fontLarger)}">A<sup>+</sup></button>
-      <button type="button" data-font-toggle aria-label="${e(t.fontToggle)}">${e(t.fontToggle)}</button>
     </div>
     <div class="prose">${md(tr.body, { paragraphs: tr.paragraphs })}</div>
     <p class="translation-note">${e(t.originalNote)}${tr.reviewer ? ` ${e(t.reviewedBy.replace('{name}', tr.reviewer))}` : ''}</p>
