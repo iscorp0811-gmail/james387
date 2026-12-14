@@ -214,7 +214,7 @@ ${config.naverSiteVerification ? `<meta name="naver-site-verification" content="
 ${lang === 'ja' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap">' : ''}
 ${lang === 'vi' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,500&display=swap">' : ''}
 <link rel="stylesheet" href="${u('assets/css/style.css')}?v=${ASSET_V}">
-<script>document.documentElement.className+=' js';try{var p=JSON.parse(localStorage.getItem('j387-reader')||'{}'),d=document.documentElement;if(p.size)d.setAttribute('data-size',p.size);if(p.font)d.setAttribute('data-font',p.font)}catch(_){}</script>
+<script>document.documentElement.className+=' js';try{var p=JSON.parse(localStorage.getItem('j387-reader')||'{}'),d=document.documentElement;if(p.size)d.setAttribute('data-size',p.size);}catch(_){}</script>
 ${(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 ${analyticsTags()}
 </head>
@@ -564,9 +564,8 @@ stories.forEach((s, i) => {
   <div class="wrap narrow">
     <div class="reader-tools" role="group" aria-label="읽기 설정">
       <span class="rt-label">글자</span>
-      <button type="button" data-size-step="-1" aria-label="글자 작게">가<sup>−</sup></button>
-      <button type="button" data-size-step="1" aria-label="글자 크게">가<sup>+</sup></button>
-      <button type="button" data-font-toggle aria-label="본문 서체 바꾸기 (명조·고딕)">명조/고딕</button>
+      <button type="button" data-size-step="-1" aria-label="글자 작게">A<sup>−</sup></button>
+      <button type="button" data-size-step="1" aria-label="글자 크게">A<sup>+</sup></button>
     </div>
     ${s.sample ? '<p class="sample-note"><strong>테스트용 예시</strong> — 작가의 실제 원고가 아닙니다.</p>' : ''}
     <div class="prose">${md(s.body)}</div>
@@ -1019,7 +1018,6 @@ function buildForeign() {
       <span class="rt-label">${e(t.textLabel)}</span>
       <button type="button" data-size-step="-1" aria-label="${e(t.fontSmaller)}">A<sup>−</sup></button>
       <button type="button" data-size-step="1" aria-label="${e(t.fontLarger)}">A<sup>+</sup></button>
-      <button type="button" data-font-toggle aria-label="${e(t.fontToggle)}">${e(t.fontToggle)}</button>
     </div>
     <div class="prose">${md(tr.body, { paragraphs: tr.paragraphs })}</div>
     <p class="translation-note">${e(t.originalNote)}${tr.reviewer ? ` ${e(t.reviewedBy.replace('{name}', tr.reviewer))}` : ''}</p>
