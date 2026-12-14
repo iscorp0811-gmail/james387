@@ -279,7 +279,7 @@ function storyRow(s, { headingTag = 'h3' } = {}) {
     <span class="story-main">
       <${headingTag} class="story-title"><span class="sr-only">${s.number}번 이야기, </span>${e(s.title)}</${headingTag}>
       <span class="story-excerpt">${e(s.excerpt)}</span>
-      <span class="story-meta">${s.topics.map((x) => `<span>${topicOf(x).name}</span>`).join('')}${s.date ? `<time datetime="${s.date}">${fmtDate(s.date)}</time>` : ''}${sampleBadge(s)}</span>
+      <span class="story-meta">${s.topics.map((x) => `<span>${topicOf(x).name}</span>`).join('')}${sampleBadge(s)}</span>
     </span>
   </a>
 </li>`;
@@ -557,7 +557,7 @@ stories.forEach((s, i) => {
     <div class="wrap narrow">
       <p class="story-number"><span>No.</span>${s.id}</p>
       <h1 class="story-h1">${e(s.title)}</h1>
-      <p class="story-info">${s.topics.map((t) => `<a href="${u(`topics/${t}/`)}">${topicOf(t).name}</a>`).join('')}${s.daughter ? `<a class="gold" href="${u('for-my-daughter/')}">딸에게</a>` : ''}${s.date ? `<time datetime="${s.date}">${fmtShort(s.date)}</time>` : ''}<span>약 ${s.readMin}분</span>${sampleBadge(s)}</p>
+      <p class="story-info">${s.topics.map((t) => `<a href="${u(`topics/${t}/`)}">${topicOf(t).name}</a>`).join('')}${s.daughter ? `<a class="gold" href="${u('for-my-daughter/')}">딸에게</a>` : ''}${sampleBadge(s)}</p>
     </div>
   </header>
   ${img ? `<figure class="story-cover wrap"><img src="${e(img)}" alt="${e(s.title)} 대표 이미지" decoding="async"></figure>` : ''}
@@ -1012,7 +1012,7 @@ function buildForeign() {
   <header class="story-head"><div class="wrap narrow">
     <p class="story-number"><span>No.</span>${tr.id}</p>
     <h1 class="story-h1">${e(tr.title)}</h1>
-    <p class="story-info"><a href="${u(`stories/${tr.id}/`)}" hreflang="ko">${e(t.readOriginal)}</a>${ko.date ? `<time datetime="${ko.date}">${ko.date.replace(/-/g, '.')}</time>` : ''}${ko.sample ? '<span class="badge-sample">TEST SAMPLE</span>' : ''}</p>
+    <p class="story-info"><a href="${u(`stories/${tr.id}/`)}" hreflang="ko">${e(t.readOriginal)}</a>${ko.sample ? '<span class="badge-sample">TEST SAMPLE</span>' : ''}</p>
   </div></header>
   <div class="wrap narrow">
     <div class="reader-tools" role="group" aria-label="${e(t.textLabel)}">
