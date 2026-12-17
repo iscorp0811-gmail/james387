@@ -843,3 +843,47 @@ html[lang="ja"] .motto p, html[lang="ja"] .motto-note, html[lang="ja"] .portrait
 .card-form textarea { width: 100%; font: inherit; font-family: var(--f-serif); padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .card-form canvas { width: 100%; max-width: 360px; height: auto; justify-self: center; border: 1px solid var(--line); box-shadow: 0 6px 22px rgba(0, 0, 0, .08); }
 @media print { .footer-share, .card-dialog { display: none !important; } }
+
+/* =========================================================
+   도명도사의 사자풀이 (연재 방) — 한자 네 글자를 크고 분명하게
+   ========================================================= */
+.saja-head .saja-sub { margin-top: 10px; font-family: var(--f-serif); font-size: clamp(1.1rem, 3vw, 1.3rem); color: var(--gold); }
+.saja-intro { padding: 22px 24px; background: var(--paper); border: 1px solid var(--line-soft); border-left: 3px solid var(--gold); margin-bottom: 28px; }
+.saja-intro p { color: var(--ink-2); line-height: 1.85; }
+.saja-intro p + p { margin-top: .7em; }
+.saja-intro .saja-sign { font-family: var(--f-serif); color: var(--green); font-size: .98rem; }
+.saja-cats { margin-bottom: 28px; }
+.saja-cats .chips { flex-wrap: wrap; overflow: visible; }
+.saja-cats .chip em { font-style: normal; font-size: .8em; color: var(--muted); margin-left: 6px; }
+.saja-cats .chip-on { background: var(--green); border-color: var(--green); color: var(--ivory); }
+.saja-cats .chip-on em { color: var(--gold-pale); }
+
+.saja-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.saja-card { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 22px 20px 18px; background: var(--paper); border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: border-color .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease); }
+.saja-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(29, 58, 47, .08); }
+.saja-card-no { font-family: var(--f-latin); font-style: italic; color: var(--gold); font-size: .95rem; }
+.saja-card-title { display: flex; flex-direction: column; gap: 2px; margin: 0; font-weight: 400; }
+.saja-card-hanja { font-family: var(--f-serif); font-weight: 700; font-size: clamp(2rem, 7vw, 2.35rem); letter-spacing: .08em; line-height: 1.25; color: var(--green); }
+.saja-card-reading { font-size: 1rem; font-weight: 600; color: var(--ink-2); letter-spacing: .12em; }
+.saja-card-hook { margin-top: 6px; font-size: .98rem; line-height: 1.6; color: var(--ink-2); }
+.saja-card-cat { margin-top: auto; padding-top: 8px; font-size: .82rem; color: var(--muted); }
+
+.saja-band { background: var(--paper); border-block: 1px solid var(--line-soft); }
+.saja-band-sub { margin: -14px 0 24px; color: var(--ink-2); }
+
+.saja-ep-head { padding: clamp(32px, 7vw, 72px) 0 24px; text-align: center; }
+.saja-ep-series { font-size: .95rem; color: var(--muted); }
+.saja-ep-series a { color: var(--green); text-decoration: none; font-family: var(--f-serif); font-weight: 600; }
+.saja-ep-series span { font-family: var(--f-latin); font-style: italic; color: var(--gold); margin-left: 8px; }
+.saja-ep-title { margin: 0; height: 0; }
+.saja-chars { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 2vw, 14px); max-width: 560px; margin: 22px auto 0; }
+.saja-char { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: clamp(10px, 3vw, 18px) 4px clamp(10px, 2.5vw, 14px); background: var(--paper); border: 1px solid var(--line); }
+.saja-char b { font-family: var(--f-serif); font-weight: 700; font-size: clamp(3rem, 15vw, 5.2rem); line-height: 1.1; color: var(--green); }
+.saja-char small { font-size: clamp(.82rem, 2.6vw, 1rem); color: var(--ink-2); line-height: 1.35; word-break: keep-all; }
+.saja-hun-line { margin-top: 12px; color: var(--ink-2); }
+.saja-ep-reading { margin-top: 16px; font-size: clamp(1.4rem, 5vw, 1.8rem); font-weight: 700; letter-spacing: .3em; color: var(--ink); padding-left: .3em; }
+.saja-ep-cat { margin-top: 12px; }
+
+.saja-block { margin-top: clamp(28px, 5vw, 44px); }
+.saja-label { font-family: var(--f-serif); font-size: 1.05rem; font-weight: 700; color: var(--gold); letter-spacing: .05em; padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.saja-pul { margin: 0; padding: 20px 22px; background: var(--paper); border-left: 3px solid var(--green); font-family: var(--f-serif); font-size: clamp(1.12rem, 3vw, 1.25rem); line-height: 1.85; color: var(--navy); }
