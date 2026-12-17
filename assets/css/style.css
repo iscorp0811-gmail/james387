@@ -881,6 +881,7 @@ html[lang="ja"] .motto p, html[lang="ja"] .motto-note, html[lang="ja"] .portrait
 .saja-char b { font-family: var(--f-serif); font-weight: 700; font-size: clamp(3rem, 15vw, 5.2rem); line-height: 1.1; color: var(--green); }
 .saja-char small { font-size: clamp(.82rem, 2.6vw, 1rem); color: var(--ink-2); line-height: 1.35; word-break: keep-all; }
 .saja-hun-line { margin-top: 12px; color: var(--ink-2); }
+.saja-note { margin: 10px 0 0; font-size: .9rem; color: var(--ink-2); }
 .saja-ep-reading { margin-top: 16px; font-size: clamp(1.4rem, 5vw, 1.8rem); font-weight: 700; letter-spacing: .3em; color: var(--ink); padding-left: .3em; }
 .saja-ep-cat { margin-top: 12px; }
 

@@ -46,8 +46,11 @@ export function loadSaja(root) {
     if (!pul) { errors.push(`[${where}] '풀이'가 비어 있습니다.`); continue; }
     if (!cat) { errors.push(`[${where}] '분류'는 ${SAJA_CATS.map((c) => c.name).join(' · ')} 중 하나여야 합니다.`); continue; }
     seen.set(number, where);
+    // 풀이구분: 일반 → 아버지 원문이 남지 않아 널리 알려진 뜻으로 적은 편 / 원문잘림: 예 → 카톡 원문이 중간에 끊긴 편
+    const general = clean(data['풀이구분']) === '일반';
+    const cut = parseBool(data['원문잘림'], false);
     const firstLine = body.split('\n').map((l) => l.trim()).find(Boolean) || '';
-    list.push({ number, id: String(number).padStart(3, '0'), hanja, reading, hun, pul, cat: cat.slug, body: body.trim(), hook: firstLine, src: where });
+    list.push({ number, id: String(number).padStart(3, '0'), hanja, reading, hun, pul, cat: cat.slug, general, cut, body: body.trim(), hook: firstLine, src: where });
   }
   list.sort((a, b) => a.number - b.number);
   return { list, errors };

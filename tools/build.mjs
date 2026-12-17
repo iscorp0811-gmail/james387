@@ -683,8 +683,8 @@ stories.forEach((s, i) => {
 const sajaUrl = (x) => u(`saja/${x.id}/`);
 const sajaCat = (slug) => SAJA_CATS.find((c) => c.slug === slug);
 const sajaChars = (x) => {
-  const chars = [...x.hanja];
-  const huns = x.hun.split(/\s*,\s*/);
+  const chars = [...x.hanja].filter((c) => !/[\s·・]/.test(c));
+  const huns = x.hun.split(/\s*[,/]\s*/).filter(Boolean);
   const useHun = huns.length === chars.length;
   return `<div class="saja-chars" lang="ko">${chars.map((c, i) => `<span class="saja-char"><b>${e(c)}</b>${useHun ? `<small>${e(huns[i])}</small>` : ''}</span>`).join('')}</div>${useHun ? '' : `<p class="saja-hun-line">${e(x.hun)}</p>`}`;
 };
@@ -711,6 +711,7 @@ const SAJA_SERIES_LD = { '@type': 'CreativeWorkSeries', name: SAJA_INFO.title, a
   const intro = `<section class="section tight"><div class="wrap narrow">
   <div class="saja-intro reveal">
     <p>아버지께서는 매주 카카오톡으로 사자성어를 몇 편씩 정리해 보내 주십니다. 이곳에서는 아버지의 풀이를 그대로 옮기고, 그 네 글자를 오늘 우리 곁의 장면으로 다시 읽습니다.</p>
+    <p>카톡 원문이 잘려 아버지의 풀이가 남지 않은 몇 편은 널리 알려진 뜻으로 적고, 그 편에 따로 표시해 두었습니다.</p>
     <p>네 글자 한자 원문을 크게 실어, 한자를 함께 쓰는 이웃 나라 독자도 읽을 수 있게 했습니다.</p>
     <p class="saja-sign">— 도명도사(道明)의 풀이, JAMES CHO 씀</p>
   </div>
@@ -753,8 +754,9 @@ const SAJA_SERIES_LD = { '@type': 'CreativeWorkSeries', name: SAJA_INFO.title, a
   </div></header>
   <div class="wrap narrow">
     <section class="saja-block" aria-labelledby="pul-${x.id}">
-      <h2 id="pul-${x.id}" class="saja-label">도명도사의 풀이</h2>
+      <h2 id="pul-${x.id}" class="saja-label">${x.general ? '네 글자의 뜻' : '도명도사의 풀이'}</h2>
       <blockquote class="saja-pul"><p>${e(x.pul)}</p></blockquote>
+      ${x.general ? '<p class="saja-note">아버지의 카톡 원문이 잘려 풀이가 남아 있지 않아, 이 편은 널리 알려진 뜻으로 적었습니다.</p>' : ''}${x.cut ? '<p class="saja-note">카톡 원문이 여기서 끊겨 있어 뒷부분은 싣지 못했습니다.</p>' : ''}
     </section>
     <section class="saja-block" aria-labelledby="now-${x.id}">
       <h2 id="now-${x.id}" class="saja-label">요즘 이야기</h2>
