@@ -9,6 +9,7 @@ import { renderMarkdown, toPlainText, escapeHtml as e } from '../assets/js/markd
 import { loadStories, parseFrontMatter, mapKeys, parseBool, TOPICS, pad3 } from './lib/content.mjs';
 import { decodeText, csvToObjects } from './lib/csv.mjs';
 import { loadTranslations, loadUi, hashSource, LANGS, FOREIGN, T_PAGES } from './lib/i18n.mjs';
+import { loadSaja, SAJA_CATS, SAJA_INFO } from './lib/saja.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
@@ -31,6 +32,14 @@ if (errors.length) {
 const real = stories.filter((s) => !s.sample);
 const sampleCount = stories.length - real.length;
 console.log(`✅ 원고 검사 완료: 실제 이야기 ${real.length}편, 테스트용 예시 ${sampleCount}편`);
+
+/* ---------------- 도명도사의 사자풀이 원고 읽기 ---------------- */
+const SAJA = loadSaja(ROOT);
+if (SAJA.errors.length) {
+  console.error('\n❌ 사자풀이 원고에 고쳐야 할 부분이 있습니다:\n' + SAJA.errors.map((x) => ' - ' + x).join('\n'));
+  process.exit(1);
+}
+console.log(`📜 사자풀이 원고 검사 완료: ${SAJA.list.length}편`);
 
 /* ---------------- 번역 원고 읽기 (한국어가 기준) ---------------- */
 const KO_PAGES = {};
@@ -162,6 +171,7 @@ const NAV = [
   { key: 'home', href: '', ko: '홈', en: 'Home' },
   { key: 'stories', href: 'stories/', ko: '인생 이야기', en: 'Stories' },
   { key: 'topics', href: 'topics/', ko: '주제별 이야기', en: 'Topics' },
+  { key: 'saja', href: 'saja/', ko: '사자풀이', en: 'Four-Word Wisdom' },
   { key: 'daughter', href: 'for-my-daughter/', ko: '딸에게', en: 'For My Daughter' },
   { key: 'about', href: 'about/', ko: '작가 소개', en: 'About James' },
   { key: 'books', href: 'books/', ko: '전자책', en: 'Books' },
@@ -434,6 +444,14 @@ const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p),
   </div>
 </section>
 
+${SAJA.list.length ? `<section class="section saja-band">
+  <div class="wrap">
+    <div class="section-head"><p class="kicker">四字成語 · Four-Word Wisdom</p><h2>${e(SAJA_INFO.title)}</h2><a class="more" href="${u('saja/')}">연재 보기 ${ICON.arrowR}</a></div>
+    <p class="saja-band-sub">${e(SAJA_INFO.subtitle)} — 아버지 도명도사의 풀이에 오늘의 장면을 붙였습니다.</p>
+    <ul class="saja-grid" role="list">${[...SAJA.list].slice(-3).reverse().map((x) => `<li class="reveal"><a class="saja-card" href="${u(`saja/${x.id}/`)}"><span class="saja-card-no">No. ${x.id}</span><span class="saja-card-title"><span class="saja-card-hanja">${e(x.hanja)}</span><span class="saja-card-reading">${e(x.reading)}</span></span><span class="saja-card-hook">${e(x.hook)}</span></a></li>`).join('')}</ul>
+  </div>
+</section>` : ''}
+
 <section class="section">
   <div class="wrap">
     <div class="section-head"><p class="kicker">Latest</p><h2>최신 인생 이야기</h2><a class="more" href="${u('stories/?sort=latest')}">전체 보기 ${ICON.arrowR}</a></div>
@@ -658,6 +676,121 @@ stories.forEach((s, i) => {
 </div></section>`;
     write(`topics/${t.slug}/index.html`, layout({ title: `${t.name} — 주제별 이야기`, description: `${t.name}: ${t.desc}. JAMES의 인생 이야기 중 ${t.name}에 관한 글 모음입니다.`, pathName: `topics/${t.slug}/`, body, section: 'topics' }));
     addSitemap(`topics/${t.slug}/`, BUILD_DATE, '0.6');
+  });
+}
+
+/* --- 도명도사의 사자풀이 (연재 방) --- */
+const sajaUrl = (x) => u(`saja/${x.id}/`);
+const sajaCat = (slug) => SAJA_CATS.find((c) => c.slug === slug);
+const sajaChars = (x) => {
+  const chars = [...x.hanja];
+  const huns = x.hun.split(/\s*,\s*/);
+  const useHun = huns.length === chars.length;
+  return `<div class="saja-chars" lang="ko">${chars.map((c, i) => `<span class="saja-char"><b>${e(c)}</b>${useHun ? `<small>${e(huns[i])}</small>` : ''}</span>`).join('')}</div>${useHun ? '' : `<p class="saja-hun-line">${e(x.hun)}</p>`}`;
+};
+const sajaCard = (x, headingTag = 'h3') => `<li class="reveal"><a class="saja-card" href="${sajaUrl(x)}">
+  <span class="saja-card-no">No. ${x.id}</span>
+  <${headingTag} class="saja-card-title"><span class="saja-card-hanja">${e(x.hanja)}</span><span class="saja-card-reading">${e(x.reading)}</span></${headingTag}>
+  <span class="saja-card-hook">${e(x.hook)}</span>
+  <span class="saja-card-cat">${sajaCat(x.cat).name}</span>
+</a></li>`;
+const sajaGrid = (list, headingTag) => `<ul class="saja-grid" role="list">${list.map((x) => sajaCard(x, headingTag)).join('\n')}</ul>`;
+const sajaEmpty = '<div class="empty"><p>이 칸의 이야기는 곧 채워집니다.</p></div>';
+const sajaCatChips = (cur = '') => `<nav class="saja-cats" aria-label="상황별로 보기"><div class="chips wrap-chips">
+  <a class="chip${cur === '' ? ' chip-on' : ''}" href="${u('saja/')}"${cur === '' ? ' aria-current="page"' : ''}>전체 <em>${SAJA.list.length}</em></a>
+  ${SAJA_CATS.map((c) => { const n = SAJA.list.filter((x) => x.cat === c.slug).length; return `<a class="chip${cur === c.slug ? ' chip-on' : ''}" href="${u(`saja/${c.slug}/`)}"${cur === c.slug ? ' aria-current="page"' : ''}>${c.name} <em>${n}</em></a>`; }).join('')}
+</div></nav>`;
+const sajaHead = (title, lead) => `<header class="page-head saja-head"><div class="wrap narrow">
+  <p class="kicker">四字成語 · ${e(SAJA_INFO.en)}</p>
+  <h1>${title}</h1>
+  <p class="saja-sub">${e(SAJA_INFO.subtitle)}</p>
+  ${lead ? `<p class="lead">${lead}</p>` : ''}
+</div></header>`;
+const SAJA_SERIES_LD = { '@type': 'CreativeWorkSeries', name: SAJA_INFO.title, alternateName: SAJA_INFO.en, url: abs('saja/') };
+{
+  const intro = `<section class="section tight"><div class="wrap narrow">
+  <div class="saja-intro reveal">
+    <p>아버지께서는 매주 카카오톡으로 사자성어를 몇 편씩 정리해 보내 주십니다. 이곳에서는 아버지의 풀이를 그대로 옮기고, 그 네 글자를 오늘 우리 곁의 장면으로 다시 읽습니다.</p>
+    <p>네 글자 한자 원문을 크게 실어, 한자를 함께 쓰는 이웃 나라 독자도 읽을 수 있게 했습니다.</p>
+    <p class="saja-sign">— 도명도사(道明)의 풀이, JAMES CHO 씀</p>
+  </div>
+  ${sajaCatChips('')}
+  ${SAJA.list.length ? sajaGrid(SAJA.list, 'h2') : sajaEmpty}
+</div></section>`;
+  write('saja/index.html', layout({
+    title: SAJA_INFO.title,
+    description: `${SAJA_INFO.title} — ${SAJA_INFO.subtitle}. 아버지 도명도사가 매주 보내 주신 사자성어 풀이에 요즘 이야기를 붙였습니다. 지금까지 ${SAJA.list.length}편.`,
+    pathName: 'saja/', body: sajaHead(SAJA_INFO.title, '') + intro, section: 'saja',
+    jsonLd: { '@context': 'https://schema.org', ...SAJA_SERIES_LD, inLanguage: 'ko-KR', author: personLd },
+  }));
+  addSitemap('saja/', BUILD_DATE, '0.8');
+
+  SAJA_CATS.forEach((c) => {
+    const list = SAJA.list.filter((x) => x.cat === c.slug);
+    const body = `${sajaHead(`${c.name}`, `${e(c.desc)}. 지금까지 ${list.length}편입니다.`)}
+<section class="section tight"><div class="wrap narrow">
+  ${sajaCatChips(c.slug)}
+  ${list.length ? sajaGrid(list, 'h2') : sajaEmpty}
+</div></section>`;
+    write(`saja/${c.slug}/index.html`, layout({ title: `${c.name} — ${SAJA_INFO.title}`, description: `${SAJA_INFO.title}: ${c.name}. ${c.desc}.`, pathName: `saja/${c.slug}/`, body, section: 'saja' }));
+    addSitemap(`saja/${c.slug}/`, BUILD_DATE, '0.5');
+  });
+
+  SAJA.list.forEach((x, i) => {
+    const prev = SAJA.list[i - 1];
+    const next = SAJA.list[i + 1];
+    const cat = sajaCat(x.cat);
+    const pageUrl = abs(`saja/${x.id}/`);
+    const shareText = `${SAJA_INFO.title} No.${x.id} — ${x.hanja} ${x.reading}`;
+    const same = SAJA.list.filter((y) => y !== x && y.cat === x.cat).slice(0, 3);
+    const body = `<article class="saja-ep">
+  <header class="saja-ep-head"><div class="wrap narrow">
+    <p class="saja-ep-series"><a href="${u('saja/')}">${e(SAJA_INFO.title)}</a> <span>No. ${x.id}</span></p>
+    <h1 class="saja-ep-title"><span class="sr-only">${e(x.hanja)} ${e(x.reading)}</span></h1>
+    ${sajaChars(x)}
+    <p class="saja-ep-reading">${e(x.reading)}</p>
+    <p class="saja-ep-cat"><a class="chip" href="${u(`saja/${cat.slug}/`)}">${cat.name}</a></p>
+  </div></header>
+  <div class="wrap narrow">
+    <section class="saja-block" aria-labelledby="pul-${x.id}">
+      <h2 id="pul-${x.id}" class="saja-label">도명도사의 풀이</h2>
+      <blockquote class="saja-pul"><p>${e(x.pul)}</p></blockquote>
+    </section>
+    <section class="saja-block" aria-labelledby="now-${x.id}">
+      <h2 id="now-${x.id}" class="saja-label">요즘 이야기</h2>
+      <div class="prose">${md(x.body)}</div>
+    </section>
+    ${ORNAMENT}
+    <div class="story-actions">
+      <div class="share" data-share data-title="${e(shareText)}" data-url="${e(pageUrl)}">
+        <button type="button" class="btn btn-line" data-copy>${ICON.link} 링크 복사</button>
+        <button type="button" class="btn btn-line" data-native-share hidden>${ICON.share} 공유하기</button>
+        <a class="btn btn-line" href="https://www.threads.com/intent/post?text=${encodeURIComponent(shareText)}&amp;url=${encodeURIComponent(pageUrl)}" target="_blank" rel="noopener">${ICON.threads} 스레드에 공유</a>
+      </div>
+    </div>
+  </div>
+  <nav class="pager wrap narrow" aria-label="이전 편, 다음 편">
+    ${prev ? `<a class="pager-link prev" href="${sajaUrl(prev)}" rel="prev"><span class="pager-dir">${ICON.arrowL} 이전 편</span><span class="pager-title"><em>${prev.id}</em> ${e(prev.hanja)} ${e(prev.reading)}</span></a>` : '<span class="pager-link empty"></span>'}
+    ${next ? `<a class="pager-link next" href="${sajaUrl(next)}" rel="next"><span class="pager-dir">다음 편 ${ICON.arrowR}</span><span class="pager-title"><em>${next.id}</em> ${e(next.hanja)} ${e(next.reading)}</span></a>` : '<span class="pager-link empty"></span>'}
+  </nav>
+  ${same.length ? `<section class="section tight related"><div class="wrap narrow"><h2 class="related-h">같은 칸의 사자풀이 · ${cat.name}</h2>${sajaGrid(same)}</div></section>` : ''}
+  <div class="wrap narrow back-wrap"><a class="btn btn-line" href="${u('saja/')}">${ICON.arrowL} 사자풀이 목록으로</a></div>
+</article>`;
+    write(`saja/${x.id}/index.html`, layout({
+      title: `${x.hanja} ${x.reading} — ${SAJA_INFO.title}`,
+      description: `${x.hanja}(${x.reading}): ${x.pul} ${x.hook}`.slice(0, 160),
+      pathName: `saja/${x.id}/`, body, section: 'saja', ogType: 'article',
+      jsonLd: [{
+        '@context': 'https://schema.org', '@type': 'Article', headline: `${x.hanja} ${x.reading}`, alternativeHeadline: x.hun,
+        description: x.pul, inLanguage: 'ko-KR', author: personLd, mainEntityOfPage: pageUrl, position: x.number,
+        isPartOf: SAJA_SERIES_LD, about: { '@type': 'DefinedTerm', name: x.hanja, alternateName: x.reading, description: x.pul },
+      }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '홈', item: abs('') },
+        { '@type': 'ListItem', position: 2, name: SAJA_INFO.title, item: abs('saja/') },
+        { '@type': 'ListItem', position: 3, name: `${x.hanja} ${x.reading}`, item: pageUrl },
+      ] }],
+    }));
+    addSitemap(`saja/${x.id}/`, BUILD_DATE, '0.7');
   });
 }
 
