@@ -30,7 +30,7 @@ for (const k of ['about', 'daughter', 'books']) {
   const f = path.join(ROOT, 'content/pages', `${k}.md`);
   const { data, body } = parseFrontMatter(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '');
   const m = mapKeys(data);
-  koPages[k] = { title: m.title || '', subtitle: m.subtitle || '', body };
+  koPages[k] = { title: m.title || '', subtitle: String(m.subtitle || '').replace(/\s+\/\s+/g, ' '), body }; // " / " = 화면 줄바꿈 표시
 }
 const TR = loadTranslations(ROOT, config, stories, koPages);
 if (TR.errors.length) { console.error('❌ 번역 원고 오류:\n' + TR.errors.join('\n')); process.exit(1); }
