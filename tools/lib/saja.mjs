@@ -49,7 +49,16 @@ export function loadSaja(root) {
     // 풀이구분: 일반 → 아버지 원문이 남지 않아 널리 알려진 뜻으로 적은 편 / 원문잘림: 예 → 카톡 원문이 중간에 끊긴 편
     const general = clean(data['풀이구분']) === '일반';
     const cut = parseBool(data['원문잘림'], false);
-    const firstLine = body.split('\n').map((l) => l.trim()).find(Boolean) || '';
+    // 카드 한 줄 소개: 본문 첫 문장 (줄바꿈으로 나뉜 줄을 문장 끝까지 이어 붙입니다)
+    const firstLine = (() => {
+      const parts = [];
+      for (const l of body.split('\n').map((x) => x.trim())) {
+        if (!l) { if (parts.length) break; continue; }
+        parts.push(l);
+        if (/[.?!…~]["'”’」』)]*$/.test(l)) break;
+      }
+      return parts.join(' ');
+    })();
     list.push({ number, id: String(number).padStart(3, '0'), hanja, reading, hun, pul, cat: cat.slug, general, cut, body: body.trim(), hook: firstLine, src: where });
   }
   list.sort((a, b) => a.number - b.number);
