@@ -36,7 +36,8 @@ export function loadSaja(root) {
     const hanja = clean(data['한자']);
     const reading = clean(data['독음']);
     const hun = clean(data['훈음']);
-    const pul = clean(data['풀이']);
+    const pulRaw = clean(data['풀이']);
+    const pul = pulRaw.replace(/\s+\/\s+/g, ' '); // " / " 는 화면 줄바꿈 표시
     const catName = clean(data['분류']);
     const cat = SAJA_CATS.find((c) => c.name === catName || c.slug === catName);
     if (!Number.isInteger(number) || number < 1) { errors.push(`[${where}] '번호'가 없거나 올바르지 않습니다.`); continue; }
@@ -59,7 +60,7 @@ export function loadSaja(root) {
       }
       return parts.join(' ');
     })();
-    list.push({ number, id: String(number).padStart(3, '0'), hanja, reading, hun, pul, cat: cat.slug, general, cut, body: body.trim(), hook: firstLine, src: where });
+    list.push({ number, id: String(number).padStart(3, '0'), hanja, reading, hun, pul, pulRaw, cat: cat.slug, general, cut, body: body.trim(), hook: firstLine, src: where });
   }
   list.sort((a, b) => a.number - b.number);
   return { list, errors };

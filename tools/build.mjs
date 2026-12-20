@@ -16,6 +16,11 @@ const OUT = path.join(ROOT, '_site');
 const CHECK_ONLY = process.argv.includes('--check');
 
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
+// 줄바꿈 원칙(2026-12-20): 짧은 문구 안의 " / " 는 화면에서 줄바꿈, 검색·설명문에서는 띄어쓰기로 씁니다.
+const flat = (s) => String(s ?? '').replace(/\s+\/\s+/g, ' ');
+const brText = (s) => String(s ?? '').split(/\s+\/\s+/).map((x) => e(x)).join('<br>');
+const CFG_BR = { brandMessage: config.brandMessage, mottoNote: config.mottoNote, mottoNote2: config.mottoNote2 };
+for (const k of Object.keys(CFG_BR)) if (typeof config[k] === 'string') config[k] = flat(config[k]);
 const BASE = ('/' + String(config.basePath || '/').replace(/^\/+|\/+$/g, '') + '/').replace('//', '/');
 const ORIGIN = String(config.siteUrl).replace(/\/+$/, '');
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
@@ -105,7 +110,7 @@ function readPage(name) {
   const { data, body } = parseFrontMatter(fs.readFileSync(file, 'utf8'));
   const m = mapKeys(data);
   const brk = String(data['줄바꿈'] ?? data.breaks ?? '').trim();
-  return { title: m.title || '', subtitle: m.subtitle || '', body, paragraphs: /^(문단|paragraphs?)$/i.test(brk) };
+  return { title: m.title || '', subtitle: flat(m.subtitle || ''), subtitleRaw: m.subtitle || '', body, paragraphs: /^(문단|paragraphs?)$/i.test(brk) };
 }
 
 /* ---------------- 다국어 주소 연결 ---------------- */
@@ -262,7 +267,7 @@ ${body}
     <div class="footer-brand">
       <p class="footer-title">JAMES의 인생 이야기 <em>387</em></p>
       <p class="footer-slogan"><span>${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
-      ${config.brandMessage ? `<p class="footer-message">${e(config.brandMessage)}</p>` : ''}
+      ${config.brandMessage ? `<p class="footer-message">${brText(CFG_BR.brandMessage)}</p>` : ''}
     </div>
     <ul class="footer-links">
       ${NAV.slice(1).map((n) => `<li><a href="${u(n.href)}">${n.ko}</a></li>`).join('')}
@@ -494,7 +499,7 @@ ${featured.length ? `<section class="section featured-band">
       <p class="kicker">Philosophy</p>
       <h2 id="philo-h" class="sr-only">작가의 인생 철학</h2>
       <blockquote class="motto"><p>${e(config.motto)}</p></blockquote>
-      <p class="motto-note">${e(config.mottoNote)}</p>
+      <p class="motto-note">${brText(CFG_BR.mottoNote)}</p>
       <p class="philo-by"><strong>${e(config.author)}</strong>가 삶의 철학으로 삼고 있는 문구입니다.</p>
       ${(config.coreValues || []).length ? `<p class="values" aria-label="핵심 가치">${config.coreValues.map((v) => `<span>${e(v)}</span>`).join('')}</p>` : ''}
       <div class="philo-links"><a class="btn btn-line" href="${u('about/')}">작가 소개 ${ICON.arrowR}</a><a class="text-link" href="${u('for-my-daughter/')}">딸에게 전하는 이야기 ${ICON.arrowR}</a></div>
@@ -755,7 +760,7 @@ const SAJA_SERIES_LD = { '@type': 'CreativeWorkSeries', name: SAJA_INFO.title, a
   <div class="wrap narrow">
     <section class="saja-block" aria-labelledby="pul-${x.id}">
       <h2 id="pul-${x.id}" class="saja-label">${x.general ? '네 글자의 뜻' : '도명도사의 풀이'}</h2>
-      <blockquote class="saja-pul"><p>${e(x.pul)}</p></blockquote>
+      <blockquote class="saja-pul"><p>${brText(x.pulRaw)}</p></blockquote>
       ${x.general ? '<p class="saja-note">아버지의 카톡 원문이 잘려 풀이가 남아 있지 않아, 이 편은 널리 알려진 뜻으로 적었습니다.</p>' : ''}${x.cut ? '<p class="saja-note">카톡 원문이 여기서 끊겨 있어 뒷부분은 싣지 못했습니다.</p>' : ''}
     </section>
     <section class="saja-block" aria-labelledby="now-${x.id}">
@@ -800,7 +805,7 @@ const SAJA_SERIES_LD = { '@type': 'CreativeWorkSeries', name: SAJA_INFO.title, a
 {
   const p = readPage('daughter');
   const list = stories.filter((s) => s.daughter);
-  const body = `${pageHead({ kicker: 'For My Daughter', title: e(p.title || '딸에게 전하는 이야기'), lead: e(p.subtitle), cls: 'head-letter' })}
+  const body = `${pageHead({ kicker: 'For My Daughter', title: e(p.title || '딸에게 전하는 이야기'), lead: brText(p.subtitleRaw), cls: 'head-letter' })}
 <section class="section tight"><div class="wrap narrow">
   <article class="letter-paper reveal" aria-label="${e(p.title || '딸에게 전하는 이야기')}"><div class="prose letter-prose signed">${mdPage(p)}</div></article>
   <h2 class="list-h">딸에게 남기는 이야기 <small>${list.length}편</small></h2>
@@ -816,7 +821,7 @@ const SAJA_SERIES_LD = { '@type': 'CreativeWorkSeries', name: SAJA_INFO.title, a
   const photo = PHOTO
     ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 360px, calc(100vw - 40px)', cls: 'portrait-img' })
     : `<div class="portrait-placeholder" role="img" aria-label="작가 사진 준비 중"><span class="mono">J</span><span class="ph-name">JAMES CHO</span><span class="ph-note">사진 준비 중</span></div>`;
-  const body = `${pageHead({ kicker: 'About James', title: e(p.title || '작가 소개'), lead: e(p.subtitle) })}
+  const body = `${pageHead({ kicker: 'About James', title: e(p.title || '작가 소개'), lead: brText(p.subtitleRaw) })}
 <section class="section tight"><div class="wrap about-layout">
   <figure class="portrait reveal">${photo}<figcaption>
     ${config.motto ? `<span class="epigraph">“${e(config.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">작가가 삶의 철학으로 삼고 있는 문구</span>` : ''}
@@ -848,7 +853,7 @@ const SAJA_SERIES_LD = { '@type': 'CreativeWorkSeries', name: SAJA_INFO.title, a
     ['다국어 전자책', '검토를 마친 번역으로 만드는 영어·일본어·베트남어 등 외국어판'],
     ['감성 문장 카드', '오래 남는 한 문장을 골라 엮는 카드 모음'],
   ];
-  const body = `${pageHead({ kicker: 'Books', title: e(p.title || '전자책'), lead: e(p.subtitle) })}
+  const body = `${pageHead({ kicker: 'Books', title: e(p.title || '전자책'), lead: brText(p.subtitleRaw) })}
 <section class="section tight"><div class="wrap narrow">
   <div class="book-shelf">${shelf}</div>
   <div class="plan-box reveal">
