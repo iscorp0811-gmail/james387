@@ -1,0 +1,95 @@
+[en]
+제목: The Hundred-Page Report
+그림설명: One neat sheet beside a tall pile of documents
+본문:
+When the king said he would inspect the country’s finances,
+the chief minister brought every tiny ledger.
+The king grew tired because he could not even understand the terms.
+
+A carefully made hundred-page report can be the same.
+The more it contains, the less it communicates.
+
+Write only three lines on the first page:
+what happened, why it matters,
+and what must be decided.
+A short report shows respect for the reader’s time.
+
+[ja]
+제목: 百ページの報告書
+그림설명: 高く積まれた書類の山の隣に置かれた、整った一枚の紙
+본문:
+王が国の財政を自ら見たいと言うと、
+宰相は細かな帳簿をすべて持ってきました。
+王は用語さえ分からず、疲れ果てました。
+
+一生懸命作った百ページの報告書も、ときに同じです。
+詰め込むほど、何も伝わらなくなります。
+
+最初のページには三行だけ書いてみましょう。
+何が起きたのか、なぜ重要なのか、
+何を決めるべきなのか。
+短い報告書には、相手の時間を大切にする心があります。
+
+[id]
+제목: Laporan Seratus Halaman
+그림설명: Selembar kertas yang rapi di samping tumpukan dokumen yang tinggi
+본문:
+Ketika raja ingin memeriksa keuangan negeri sendiri,
+perdana menteri membawa semua buku besar yang sangat rinci.
+Raja kelelahan karena bahkan istilahnya sulit dipahami.
+
+Laporan seratus halaman yang dibuat dengan sungguh-sungguh kadang juga begitu.
+Semakin banyak isinya, semakin sedikit yang tersampaikan.
+
+Tulislah hanya tiga baris di halaman pertama:
+apa yang terjadi, mengapa penting,
+dan apa yang harus diputuskan.
+Laporan yang singkat menunjukkan bahwa kita menghargai waktu pembaca.
+
+[es]
+제목: El informe de cien páginas
+그림설명: Una hoja limpia junto a una alta pila de documentos
+본문:
+Cuando el rey dijo que quería revisar personalmente las cuentas del país,
+el primer ministro llevó todos los libros de contabilidad, llenos de detalles.
+El rey acabó agotado porque ni siquiera entendía los términos.
+
+A veces ocurre lo mismo con un informe de cien páginas hecho con esmero.
+Cuanto más contiene, menos transmite.
+
+Escribe solo tres líneas en la primera página:
+qué ha ocurrido, por qué importa
+y qué hay que decidir.
+Un informe breve demuestra respeto por el tiempo del lector.
+
+[tl]
+제목: Ang Ulat na Isang Daang Pahina
+그림설명: Isang malinis na papel sa tabi ng mataas na tambak ng mga dokumento
+본문:
+Nang sabihin ng hari na susuriin niya mismo ang pananalapi ng bayan,
+dinala ng punong ministro ang lahat ng detalyadong talaan.
+Napagod ang hari dahil kahit ang mga termino ay hindi niya maunawaan.
+
+Minsan ganoon din ang maingat na ulat na isang daang pahina.
+Habang mas maraming laman, mas kaunti ang naipapahayag.
+
+Tatlong linya lamang ang isulat sa unang pahina:
+ano ang nangyari, bakit ito mahalaga,
+at ano ang kailangang pagdesisyunan.
+Ipinapakita ng maikling ulat ang paggalang sa oras ng bumabasa.
+
+[vi]
+제목: Bản báo cáo dài một trăm trang
+그림설명: Một tờ giấy gọn gàng đặt cạnh chồng tài liệu cao
+본문:
+Khi nhà vua nói muốn tự mình xem việc thu chi của đất nước,
+tể tướng mang đến tất cả sổ sách chi chít.
+Nhà vua mệt mỏi vì ngay cả thuật ngữ cũng khó hiểu.
+
+Một bản báo cáo một trăm trang được làm công phu đôi khi cũng như vậy.
+Càng đưa nhiều vào, càng khó truyền đạt điều gì.
+
+Hãy chỉ viết ba dòng ở trang đầu:
+đã xảy ra chuyện gì, vì sao quan trọng,
+và cần quyết định điều gì.
+Bản báo cáo ngắn cho thấy sự trân trọng thời gian của người đọc.
