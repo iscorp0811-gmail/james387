@@ -1,0 +1,90 @@
+[en]
+제목: When Something Feels Strange, Pause
+그림설명: An elderly person making a phone call by the window to verify something
+본문:
+A traveler carried a large bundle in one hand,
+but held a small silver cup with both hands, as if weighing it.
+An official watching him realized he intended to switch the cups.
+
+These days, such travelers arrive as text messages.
+They claim to be your child, say they cannot call,
+and ask you to send money because it is urgent.
+
+One awkward detail can reveal the whole story.
+Before sending anything, call directly using a number you already know.
+
+[ja]
+제목: おかしいと思ったら、少し立ち止まる
+그림설명: 窓辺で携帯電話をかけ、確かめている高齢者
+본문:
+大きな荷物を片手で持っていた客が、
+小さな銀の杯は両手で重さを測るように持ちました。
+見ていた役人は、
+杯をすり替えるつもりだと気づきました。
+
+今は、そんな客がメッセージでやって来ます。
+子どもだと言い、電話はできないと言い、
+急いでいるからお金を送ってほしいと頼みます。
+
+どこか一つの不自然さが、全体を物語ります。
+送る前に、知っている番号へ直接電話をかけてください。
+
+[id]
+제목: Jika Terasa Aneh, Berhentilah Sejenak
+그림설명: Lansia menelepon di dekat jendela untuk memastikan sesuatu
+본문:
+Seorang tamu yang membawa buntalan besar dengan satu tangan,
+memegang cawan perak kecil dengan kedua tangan seolah-olah sedang menimbangnya.
+Pejabat yang mengawasinya menyadari bahwa ia berniat menukar cawan.
+
+Kini, tamu seperti itu datang melalui pesan.
+Mereka mengaku sebagai anak Anda, berkata tidak bisa menelepon,
+lalu meminta uang segera karena katanya mendesak.
+
+Satu hal yang terasa janggal dapat mengungkap seluruh cerita.
+Sebelum mengirim, hubungi langsung nomor yang sudah Anda kenal.
+
+[es]
+제목: Si algo te parece extraño, detente un momento
+그림설명: Una persona mayor hace una llamada junto a la ventana para comprobar algo
+본문:
+Un viajero que llevaba un gran fardo con una mano
+sostuvo una pequeña copa de plata con las dos, como si la pesara.
+El funcionario que lo observaba comprendió que quería cambiar las copas.
+
+Hoy, viajeros así llegan en forma de mensajes.
+Dicen ser tu hijo, aseguran que no pueden llamar
+y piden que envíes dinero porque tienen prisa.
+
+Un detalle extraño puede revelar toda la historia.
+Antes de enviar nada, llama directamente a un número que ya conozcas.
+
+[tl]
+제목: Kapag May Kakaiba, Huminto Sandali
+그림설명: Isang matanda ang tumatawag malapit sa bintana upang mag-verify
+본문:
+May isang panauhing nagbuhat ng malaking balutan gamit ang isang kamay,
+ngunit ang maliit na pilak na tasa ay hinawakan niya gamit ang dalawang kamay, na parang tinitimbang.
+Napansin ng opisyal na balak niyang magpalit ng tasa.
+
+Sa ngayon, dumarating ang ganoong tao bilang mensahe.
+Sinasabi nilang anak mo sila, hindi raw sila makatawag,
+at humihingi ng pera dahil kailangan daw agad.
+
+Isang kakaibang detalye ang maaaring magsabi ng buong kuwento.
+Bago magpadala, direktang tumawag sa numerong alam mo na.
+
+[vi]
+제목: Nếu thấy có gì lạ, hãy dừng lại một chút
+그림설명: Một người lớn tuổi gọi điện bên cửa sổ để xác minh sự việc
+본문:
+Một vị khách xách một gói hành lý lớn bằng một tay,
+nhưng lại dùng cả hai tay để cầm chiếc chén bạc nhỏ như đang cân nó.
+Viên quan quan sát nhận ra ông ta định tráo chiếc chén.
+
+Ngày nay, những vị khách như vậy tìm đến qua tin nhắn.
+Họ tự xưng là con của bạn, nói rằng không thể gọi điện,
+rồi xin bạn chuyển tiền ngay vì đang rất gấp.
+
+Chỉ một điểm bất thường cũng có thể nói lên toàn bộ câu chuyện.
+Trước khi chuyển tiền, hãy gọi trực tiếp vào số bạn đã biết.
