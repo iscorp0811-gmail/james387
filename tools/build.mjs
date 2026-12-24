@@ -10,7 +10,7 @@ import { loadStories, parseFrontMatter, mapKeys, parseBool, TOPICS, pad3 } from 
 import { decodeText, csvToObjects } from './lib/csv.mjs';
 import { loadTranslations, loadUi, hashSource, LANGS, FOREIGN, T_PAGES } from './lib/i18n.mjs';
 import { loadSaja, SAJA_CATS, SAJA_INFO } from './lib/saja.mjs';
-import { loadGojeon, GOJEON_CATS, GOJEON_INFO } from './lib/gojeon.mjs';
+import { loadGojeon, loadGojeonTranslations, GOJEON_CATS, GOJEON_INFO, GOJEON_T } from './lib/gojeon.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
@@ -51,7 +51,12 @@ if (GOJEON.errors.length) {
   console.error('\n❌ 고전이야기 원고에 고쳐야 할 부분이 있습니다:\n' + GOJEON.errors.map((x) => ' - ' + x).join('\n'));
   process.exit(1);
 }
-console.log(`📖 고전이야기 원고 검사 완료: ${GOJEON.list.length}편`);
+const GOJEON_TR = loadGojeonTranslations(ROOT, GOJEON.list);
+if (GOJEON_TR.errors.length) {
+  console.error('\n❌ 고전이야기 번역에 고쳐야 할 부분이 있습니다:\n' + GOJEON_TR.errors.map((x) => ' - ' + x).join('\n'));
+  process.exit(1);
+}
+console.log(`📖 고전이야기 원고 검사 완료: ${GOJEON.list.length}편 · 번역 ${Object.entries(GOJEON_TR.byLang).map(([c, l]) => `${c} ${l.length}`).join(' / ')}`);
 
 /* ---------------- 번역 원고 읽기 (한국어가 기준) ---------------- */
 const KO_PAGES = {};
@@ -128,6 +133,8 @@ function foreignPath(lang, koPath) {
   if (koPath === '' || koPath === 'stories/') return `${lang}/${koPath}`;
   const m = koPath.match(/^stories\/(\d{3})\/$/);
   if (m) { const t = L.stories.get(Number(m[1])); return t && t.visible ? `${lang}/${koPath}` : ''; }
+  const g = koPath.match(/^gojeon\/(?:([a-z]+|\d{3})\/)?$/);
+  if (g) { const gl = GOJEON_TR.byLang[lang] || []; return (g[1] ? gl.some((x) => x.id === g[1] || x.cat === g[1]) : gl.length) ? `${lang}/${koPath}` : ''; }
   const key = Object.entries(T_PAGES).find(([, v]) => v === koPath)?.[0];
   if (key) { const t = L.pages[key]; return t && t.visible ? `${lang}/${koPath}` : ''; }
   return '';
@@ -1155,6 +1162,7 @@ function foreignChrome(lang, t, section) {
   const items = !L.public ? [{ key: 'home', href: `${lang}/`, label: t.nav.home }] : [
     { key: 'home', href: `${lang}/`, label: t.nav.home },
     { key: 'stories', href: `${lang}/stories/`, label: t.nav.stories },
+    ...(GOJEON_TR.byLang[lang].length ? [{ key: 'gojeon', href: `${lang}/gojeon/`, label: GOJEON_T[lang].title }] : []),
     ...Object.entries(T_PAGES).filter(([k]) => L.pages[k] && L.pages[k].visible).map(([k, v]) => ({ key: k, href: `${lang}/${v}`, label: t.nav[k] })),
   ];
   const nav = items.map((n) => `<li><a href="${u(n.href)}"${n.key === section ? ' aria-current="page"' : ''}><span class="ko">${e(n.label)}</span></a></li>`).join('');
@@ -1272,6 +1280,56 @@ function buildForeign() {
       }));
       if (!ko.sample) sm.push(`${lang}/stories/${tr.id}/`);
     });
+
+    // 고전이야기
+    {
+      const G = GOJEON_T[lang];
+      const gl = GOJEON_TR.byLang[lang];
+      const gu = (p = '') => u(`${lang}/gojeon/${p}`);
+      const card = (x, h) => `<li class="reveal"><a class="saja-card gojeon-card" href="${gu(`${x.id}/`)}">
+  ${x.image ? `<img class="gojeon-card-img" src="${u(x.image)}" alt="" width="1080" height="1080" loading="lazy" decoding="async">` : ''}
+  <span class="saja-card-no">No. ${x.id}</span>
+  <${h} class="gojeon-card-title">${e(x.title)}</${h}>
+</a></li>`;
+      const cats = GOJEON_CATS.filter((c) => gl.some((x) => x.cat === c.slug));
+      const chips = (cur) => `<nav class="saja-cats" aria-label="${e(G.title)}"><div class="chips wrap-chips"><a class="chip${cur ? '' : ' chip-on'}" href="${gu()}"${cur ? '' : ' aria-current="page"'}>${e(G.all)} <em>${gl.length}</em></a>${cats.map((c) => `<a class="chip${cur === c.slug ? ' chip-on' : ''}" href="${gu(`${c.slug}/`)}"${cur === c.slug ? ' aria-current="page"' : ''}>${e(G.cats[c.slug])} <em>${gl.filter((x) => x.cat === c.slug).length}</em></a>`).join('')}</div></nav>`;
+      const listPage = (cur, arr) => {
+        const p = `gojeon/${cur ? `${cur}/` : ''}`;
+        const name = cur ? G.cats[cur] : G.title;
+        write(`${lang}/${p}index.html`, page({ title: cur ? `${name} — ${G.title}` : G.title, description: G.subtitle, pathName: `${lang}/${p}`, koPath: p, section: 'gojeon',
+          body: `${pageHead({ kicker: '古典', title: e(name), lead: e(cur ? G.title : G.subtitle) })}<section class="section tight"><div class="wrap narrow">${chips(cur)}<ul class="saja-grid" role="list">${arr.map((x) => card(x, 'h2')).join('\n')}</ul></div></section>` }));
+        sm.push(`${lang}/${p}`);
+      };
+      if (gl.length) { listPage('', gl); cats.forEach((c) => listPage(c.slug, gl.filter((x) => x.cat === c.slug))); }
+      gl.forEach((x, i) => {
+        const prev = gl[i - 1];
+        const next = gl[i + 1];
+        const p = `gojeon/${x.id}/`;
+        const pageUrl = abs(`${lang}/${p}`);
+        const body = `<article class="saja-ep">
+  <header class="saja-ep-head"><div class="wrap narrow">
+    <p class="saja-ep-series"><a href="${gu()}">${e(G.title)}</a> <span>No. ${x.id}</span></p>
+    <h1 class="gojeon-title">${e(x.title)}</h1>
+    <p class="saja-ep-cat"><a class="chip" href="${gu(`${x.cat}/`)}">${e(G.cats[x.cat])}</a></p>
+  </div></header>
+  <div class="wrap narrow">
+    ${x.image ? `<figure class="gojeon-fig"><img src="${u(x.image)}" alt="${e(x.imageAlt)}" width="1080" height="1080" decoding="async"></figure>` : ''}
+    <div class="prose gojeon-prose">${md(x.body)}</div>
+    <p class="translation-note">${e(t.originalNote)}</p>
+    ${ORNAMENT}
+    <div class="story-actions"><a class="btn btn-line" href="${u(p)}" hreflang="ko">${e(t.readOriginal)}</a></div>
+  </div>
+  <nav class="pager wrap narrow" aria-label="${e(t.prev)} / ${e(t.next)}">
+    ${prev ? `<a class="pager-link prev" href="${gu(`${prev.id}/`)}" rel="prev"><span class="pager-dir">${ICON.arrowL} ${e(t.prev)}</span><span class="pager-title"><em>${prev.id}</em> ${e(prev.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+    ${next ? `<a class="pager-link next" href="${gu(`${next.id}/`)}" rel="next"><span class="pager-dir">${e(t.next)} ${ICON.arrowR}</span><span class="pager-title"><em>${next.id}</em> ${e(next.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+  </nav>
+  <div class="wrap narrow back-wrap"><a class="btn btn-line" href="${gu()}">${ICON.arrowL} ${e(G.title)}</a></div>
+</article>`;
+        write(`${lang}/${p}index.html`, page({ title: `${x.title} — ${G.title}`, description: x.hook.slice(0, 160), pathName: `${lang}/${p}`, koPath: p, body, section: 'gojeon', ogType: 'article', image: x.image,
+          jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, inLanguage: langInfoOf(lang).html, author: personLd, mainEntityOfPage: pageUrl, position: x.number, isPartOf: { '@type': 'CreativeWorkSeries', name: G.title, url: abs(`${lang}/gojeon/`) }, ...(x.image ? { image: abs(x.image) } : {}), translationOfWork: { '@type': 'Article', url: abs(p), inLanguage: 'ko-KR' } } }));
+        sm.push(`${lang}/${p}`);
+      });
+    }
 
     // 작가 소개 · 딸에게 · 전자책
     for (const [key, koPath] of Object.entries(T_PAGES)) {
