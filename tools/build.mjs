@@ -10,6 +10,7 @@ import { loadStories, parseFrontMatter, mapKeys, parseBool, TOPICS, pad3 } from 
 import { decodeText, csvToObjects } from './lib/csv.mjs';
 import { loadTranslations, loadUi, hashSource, LANGS, FOREIGN, T_PAGES } from './lib/i18n.mjs';
 import { loadSaja, SAJA_CATS, SAJA_INFO } from './lib/saja.mjs';
+import { loadGojeon, GOJEON_CATS, GOJEON_INFO } from './lib/gojeon.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
@@ -45,6 +46,12 @@ if (SAJA.errors.length) {
   process.exit(1);
 }
 console.log(`📜 사자풀이 원고 검사 완료: ${SAJA.list.length}편`);
+const GOJEON = loadGojeon(ROOT);
+if (GOJEON.errors.length) {
+  console.error('\n❌ 고전이야기 원고에 고쳐야 할 부분이 있습니다:\n' + GOJEON.errors.map((x) => ' - ' + x).join('\n'));
+  process.exit(1);
+}
+console.log(`📖 고전이야기 원고 검사 완료: ${GOJEON.list.length}편`);
 
 /* ---------------- 번역 원고 읽기 (한국어가 기준) ---------------- */
 const KO_PAGES = {};
@@ -177,6 +184,7 @@ const NAV = [
   { key: 'stories', href: 'stories/', ko: '인생 이야기', en: 'Stories' },
   { key: 'topics', href: 'topics/', ko: '주제별 이야기', en: 'Topics' },
   { key: 'saja', href: 'saja/', ko: '사자풀이', en: 'Four-Word Wisdom' },
+  ...(GOJEON.list.length ? [{ key: 'gojeon', href: 'gojeon/', ko: '고전이야기', en: 'Old Tales for Today' }] : []),
   { key: 'daughter', href: 'for-my-daughter/', ko: '딸에게', en: 'For My Daughter' },
   { key: 'about', href: 'about/', ko: '작가 소개', en: 'About James' },
   { key: 'books', href: 'books/', ko: '전자책', en: 'Books' },
@@ -798,6 +806,82 @@ const SAJA_SERIES_LD = { '@type': 'CreativeWorkSeries', name: SAJA_INFO.title, a
       ] }],
     }));
     addSitemap(`saja/${x.id}/`, BUILD_DATE, '0.7');
+  });
+}
+
+/* --- 조성오의 고전이야기 (연재 방) — 공개한 글이 한 편도 없으면 방과 메뉴를 만들지 않습니다 --- */
+if (GOJEON.list.length) {
+  const gUrl = (x) => u(`gojeon/${x.id}/`);
+  const gCat = (slug) => GOJEON_CATS.find((c) => c.slug === slug);
+  const gCard = (x, h = 'h3') => `<li class="reveal"><a class="saja-card gojeon-card" href="${gUrl(x)}">
+  ${x.image ? `<img class="gojeon-card-img" src="${u(x.image)}" alt="" width="1080" height="1080" loading="lazy" decoding="async">` : ''}
+  <span class="saja-card-no">No. ${x.id}</span>
+  <${h} class="gojeon-card-title">${e(x.title)}</${h}>
+  <span class="saja-card-cat">${gCat(x.cat).name}</span>
+</a></li>`;
+  const gGrid = (list, h) => `<ul class="saja-grid" role="list">${list.map((x) => gCard(x, h)).join('\n')}</ul>`;
+  const gChips = (cur = '') => `<nav class="saja-cats" aria-label="분류별로 보기"><div class="chips wrap-chips">
+  <a class="chip${cur === '' ? ' chip-on' : ''}" href="${u('gojeon/')}"${cur === '' ? ' aria-current="page"' : ''}>전체 <em>${GOJEON.list.length}</em></a>
+  ${GOJEON_CATS.map((c) => `<a class="chip${cur === c.slug ? ' chip-on' : ''}" href="${u(`gojeon/${c.slug}/`)}"${cur === c.slug ? ' aria-current="page"' : ''}>${c.name} <em>${GOJEON.list.filter((x) => x.cat === c.slug).length}</em></a>`).join('')}
+</div></nav>`;
+  const gHead = (title) => `<header class="page-head saja-head"><div class="wrap narrow">
+  <p class="kicker">古典 · ${e(GOJEON_INFO.en)}</p>
+  <h1>${e(title)}</h1>
+  <p class="saja-sub">${e(GOJEON_INFO.subtitle)}</p>
+</div></header>`;
+  const G_LD = { '@type': 'CreativeWorkSeries', name: GOJEON_INFO.title, alternateName: GOJEON_INFO.en, url: abs('gojeon/') };
+  write('gojeon/index.html', layout({
+    title: GOJEON_INFO.title,
+    description: `${GOJEON_INFO.title} — ${GOJEON_INFO.subtitle}. 옛 고사를 직장과 가정, 하루의 생활에 맞게 다시 읽습니다.`,
+    pathName: 'gojeon/', section: 'gojeon',
+    body: `${gHead(GOJEON_INFO.title)}<section class="section tight"><div class="wrap narrow">${gChips()}${gGrid(GOJEON.list, 'h2')}</div></section>`,
+    jsonLd: { '@context': 'https://schema.org', ...G_LD, inLanguage: 'ko-KR', author: personLd },
+  }));
+  addSitemap('gojeon/', BUILD_DATE, '0.8');
+  GOJEON_CATS.forEach((c) => {
+    const list = GOJEON.list.filter((x) => x.cat === c.slug);
+    write(`gojeon/${c.slug}/index.html`, layout({
+      title: `${c.name} — ${GOJEON_INFO.title}`, description: `${GOJEON_INFO.title}: ${c.desc}.`, pathName: `gojeon/${c.slug}/`, section: 'gojeon',
+      body: `${gHead(c.name)}<section class="section tight"><div class="wrap narrow">${gChips(c.slug)}${list.length ? gGrid(list, 'h2') : '<div class="empty"><p>이 칸의 이야기는 곧 채워집니다.</p></div>'}</div></section>`,
+    }));
+    if (list.length) addSitemap(`gojeon/${c.slug}/`, BUILD_DATE, '0.5');
+  });
+  GOJEON.list.forEach((x, i) => {
+    const prev = GOJEON.list[i - 1];
+    const next = GOJEON.list[i + 1];
+    const cat = gCat(x.cat);
+    const pageUrl = abs(`gojeon/${x.id}/`);
+    const shareText = `${GOJEON_INFO.title} No.${x.id} — ${x.title}`;
+    const body = `<article class="saja-ep">
+  <header class="saja-ep-head"><div class="wrap narrow">
+    <p class="saja-ep-series"><a href="${u('gojeon/')}">${e(GOJEON_INFO.title)}</a> <span>No. ${x.id}</span></p>
+    <h1 class="gojeon-title">${e(x.title)}</h1>
+    <p class="saja-ep-cat"><a class="chip" href="${u(`gojeon/${cat.slug}/`)}">${cat.name}</a></p>
+  </div></header>
+  <div class="wrap narrow">
+    ${x.image ? `<figure class="gojeon-fig"><img src="${u(x.image)}" alt="${e(x.imageAlt)}" width="1080" height="1080" decoding="async"></figure>` : ''}
+    <div class="prose gojeon-prose">${md(x.body)}</div>
+    ${ORNAMENT}
+    <div class="story-actions">
+      <div class="share" data-share data-title="${e(shareText)}" data-url="${e(pageUrl)}">
+        <button type="button" class="btn btn-line" data-copy>${ICON.link} 링크 복사</button>
+        <button type="button" class="btn btn-line" data-native-share hidden>${ICON.share} 공유하기</button>
+        <a class="btn btn-line" href="https://www.threads.com/intent/post?text=${encodeURIComponent(shareText)}&amp;url=${encodeURIComponent(pageUrl)}" target="_blank" rel="noopener">${ICON.threads} 스레드에 공유</a>
+      </div>
+    </div>
+  </div>
+  <nav class="pager wrap narrow" aria-label="이전 편, 다음 편">
+    ${prev ? `<a class="pager-link prev" href="${gUrl(prev)}" rel="prev"><span class="pager-dir">${ICON.arrowL} 이전 편</span><span class="pager-title"><em>${prev.id}</em> ${e(prev.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+    ${next ? `<a class="pager-link next" href="${gUrl(next)}" rel="next"><span class="pager-dir">다음 편 ${ICON.arrowR}</span><span class="pager-title"><em>${next.id}</em> ${e(next.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+  </nav>
+  <div class="wrap narrow back-wrap"><a class="btn btn-line" href="${u('gojeon/')}">${ICON.arrowL} 고전이야기 목록으로</a></div>
+</article>`;
+    write(`gojeon/${x.id}/index.html`, layout({
+      title: `${x.title} — ${GOJEON_INFO.title}`, description: x.hook.slice(0, 160),
+      pathName: `gojeon/${x.id}/`, body, section: 'gojeon', ogType: 'article', ...(x.image ? { image: x.image } : {}),
+      jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, inLanguage: 'ko-KR', author: personLd, mainEntityOfPage: pageUrl, position: x.number, isPartOf: G_LD, ...(x.image ? { image: abs(x.image) } : {}) },
+    }));
+    addSitemap(`gojeon/${x.id}/`, BUILD_DATE, '0.7');
   });
 }
 

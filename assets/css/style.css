@@ -896,3 +896,11 @@ html[lang="ja"] .motto p, html[lang="ja"] .motto-note, html[lang="ja"] .portrait
 .saja-block { margin-top: clamp(28px, 5vw, 44px); }
 .saja-label { font-family: var(--f-serif); font-size: 1.05rem; font-weight: 700; color: var(--gold); letter-spacing: .05em; padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
 .saja-pul { margin: 0; padding: 20px 22px; background: var(--paper); border-left: 3px solid var(--green); font-family: var(--f-serif); font-size: clamp(1.12rem, 3vw, 1.25rem); line-height: 1.85; color: var(--navy); }
+
+/* 조성오의 고전이야기 */
+.gojeon-card-img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 8px; }
+.gojeon-card-title { margin: 0; font-family: var(--f-serif); font-size: 1.2rem; font-weight: 700; line-height: 1.5; color: var(--green); word-break: keep-all; }
+.gojeon-title { margin: 18px 0 0; font-family: var(--f-serif); font-size: clamp(1.6rem, 6vw, 2.3rem); line-height: 1.45; color: var(--green); word-break: keep-all; text-wrap: balance; }
+.gojeon-fig { margin: 0 auto 32px; max-width: 640px; }
+.gojeon-fig img { display: block; width: 100%; height: auto; }
+.gojeon-prose { word-break: keep-all; }
