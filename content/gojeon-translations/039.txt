@@ -1,0 +1,89 @@
+[en]
+제목: The Musician Who Swung a Zither at the King
+그림설명: An old zither with broken strings hanging on a wall beside a city gate at sunset
+본문:
+Marquis Wen of Wei, in high spirits, said he wished no one would oppose his words.
+The musician swung his zither.
+The marquis did not punish him; he hung the broken instrument by the gate and reflected.
+
+“No other opinions, right?”
+Ask it that way, and there are none.
+“Let’s each name one thing that worries us about this plan.”
+Ask it this way, and they come out.
+
+An uncomfortable word can save a company better than quiet agreement.
+
+[ja]
+제목: 王に琴を振り回した楽師
+그림설명: 夕暮れの城門の壁に掛かった、弦の切れた古い琴
+본문:
+魏の文侯は、自分の言葉に誰も反対しなければよいのにと言いました。
+すると楽師が琴を振り回しました。
+文侯は罰せず、壊れた琴を城門に掛けて自らを省みました。
+
+「ほかに意見はありませんよね」
+こう尋ねると、誰も言いません。
+「この計画で心配な点を一つずつ話してください」
+そう尋ねると、出てきます。
+
+静かな賛成より、気まずい一言が会社を救います。
+
+[id]
+제목: Pemusik yang Mengayunkan Kecapi kepada Raja
+그림설명: Kecapi tua dengan senar putus tergantung di dinding dekat gerbang kota saat matahari terbenam
+본문:
+Marquis Wen dari Wei berkata bahwa ia berharap tidak ada yang menentang perkataannya.
+Sang pemusik mengayunkan kecapinya.
+Marquis tidak menghukumnya; ia menggantung kecapi yang rusak di gerbang dan merenung.
+
+“Tidak ada pendapat lain, kan?”
+Jika ditanya begitu, tidak ada yang bicara.
+“Sebutkan satu per satu hal yang kalian khawatirkan dari rencana ini.”
+Barulah kekhawatiran muncul.
+
+Satu kata yang tidak nyaman dapat menyelamatkan perusahaan lebih baik daripada persetujuan yang sunyi.
+
+[es]
+제목: El músico que blandió la cítara ante el rey
+그림설명: Una cítara vieja de cuerdas rotas colgada en la pared junto a una puerta de la ciudad al atardecer
+본문:
+El marqués Wen de Wei dijo que deseaba que nadie se opusiera a sus palabras.
+El músico blandió su cítara.
+El marqués no lo castigó; colgó el instrumento roto junto a la puerta y reflexionó.
+
+«No hay otras opiniones, ¿verdad?»
+Si se pregunta así, nadie habla.
+«Decidme, de una en una, qué os preocupa de este plan».
+Entonces aparecen las preocupaciones.
+
+Una palabra incómoda puede salvar a una empresa mejor que un acuerdo silencioso.
+
+[tl]
+제목: Ang Musikerong Nagwasiwas ng Kudlapi sa Hari
+그림설명: Lumang kudlapi na putol ang mga kuwerdas, nakasabit sa pader sa tabi ng tarangkahan sa dapithapon
+본문:
+Sinabi ni Marquis Wen ng Wei na nais niyang walang tumutol sa kanyang sinabi.
+Iwinasiwas ng musikero ang kanyang kudlapi.
+Hindi siya pinarusahan ng marquis; isinabit niya ang sirang instrumento sa tarangkahan at nagmuni-muni.
+
+“Wala nang ibang opinyon, hindi ba?”
+Kapag ganito ang tanong, walang magsasalita.
+“Isa-isang sabihin ang mga ikinababahala ninyo sa planong ito.”
+Saka lumilitaw ang mga alalahanin.
+
+Mas nakapagliligtas sa kumpanya ang isang hindi komportableng salita kaysa tahimik na pagsang-ayon.
+
+[vi]
+제목: Nhạc công vung đàn trước mặt vua
+그림설명: Một cây đàn cổ đứt dây treo trên tường cạnh cổng thành lúc hoàng hôn
+본문:
+Ngụy Văn Hầu nói rằng ông ước không ai phản đối lời mình.
+Người nhạc công liền vung cây đàn.
+Văn Hầu không phạt ông, mà treo cây đàn gãy lên cổng thành để tự nhìn lại mình.
+
+“Không ai có ý kiến khác chứ?”
+Hỏi như vậy thì không ai lên tiếng.
+“Mỗi người hãy nói một điều mình còn lo trong kế hoạch này.”
+Khi ấy, những điều lo lắng mới xuất hiện.
+
+Một lời khó nghe có thể cứu công ty tốt hơn sự đồng thuận im lặng.

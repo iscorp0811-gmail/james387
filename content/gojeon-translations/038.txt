@@ -1,0 +1,102 @@
+[en]
+제목: Sometimes What You See Is Wrong
+그림설명: Parents smiling as they look together at a child’s phone screen
+본문:
+On a day when Confucius was hungry,
+he saw his student Yan Hui secretly eating rice.
+It turned out the rice had ash on it,
+and Yan Hui did not want to waste it.
+Confucius lamented that even what he saw could not always be trusted.
+
+When we see a child looking at a phone, we say,
+“Are you playing another game?”
+But the screen shows tomorrow’s school supplies.
+
+“What are you doing?”
+One question instead of a judgment can open a door that was about to close.
+
+[ja]
+제목: 目で見ても間違うことがある
+그림설명: 子どもの携帯画面を一緒に見ながら笑う親子
+본문:
+孔子が空腹だったある日、
+弟子の顔回がこっそり飯を食べるのを見ました。
+実は灰のついた飯を
+捨てるのが惜しくて食べていたのです。
+孔子は、目で見たこともすべて信じられるわけではないと嘆きました。
+
+携帯を見る子どもに、
+「またゲームをしているの」と言います。
+画面には、明日の持ち物が映っています。
+
+「何をしているの」
+決めつけの代わりの一つの質問が、
+閉じかけた扉を開きます。
+
+[id]
+제목: Apa yang Dilihat Mata Bisa Saja Keliru
+그림설명: Orang tua tersenyum sambil melihat layar ponsel anak bersama-sama
+본문:
+Pada suatu hari ketika Konghucu kelaparan,
+ia melihat muridnya Yan Hui diam-diam memakan nasi.
+Ternyata nasi itu terkena abu,
+dan ia tidak tega membuangnya.
+Konghucu mengeluh bahwa bahkan apa yang dilihat mata tidak selalu dapat dipercaya.
+
+Ketika melihat anak memegang ponsel, kita berkata,
+“Main gim lagi?”
+Padahal di layar ada daftar barang yang harus dibawa besok.
+
+“Kamu sedang apa?”
+Satu pertanyaan, bukan penilaian, dapat membuka pintu yang hampir tertutup.
+
+[es]
+제목: A veces los ojos también se equivocan
+그림설명: Unos padres sonríen mientras miran juntos la pantalla del teléfono de su hijo
+본문:
+Un día en que Confucio tenía hambre,
+vio a su discípulo Yan Hui comer arroz a escondidas.
+En realidad, el arroz tenía ceniza,
+y no quería desperdiciarlo.
+Confucio lamentó que ni siquiera todo lo que vemos puede creerse.
+
+Al ver al niño con el teléfono, decimos:
+«¿Otra vez estás jugando?»
+Pero en la pantalla aparecen las cosas que debe llevar mañana.
+
+«¿Qué estás haciendo?»
+Una pregunta, en lugar de una suposición, puede abrir una puerta que estaba a punto de cerrarse.
+
+[tl]
+제목: Minsan, Mali Rin ang Nakikita ng Mata
+그림설명: Magulang na nakangiting tumitingin kasama ng anak sa screen ng telepono
+본문:
+Noong nagugutom si Confucius,
+nakita niyang palihim na kumakain ng kanin ang kanyang alagad na si Yan Hui.
+May abo pala sa kanin,
+at ayaw niya itong sayangin.
+Napabuntong-hininga si Confucius na kahit ang nakikita ng mata ay hindi palaging mapagkakatiwalaan.
+
+Kapag nakikita nating nakatingin sa telepono ang anak, sinasabi natin,
+“Naglalaro ka na naman?”
+Ngunit nasa screen ang mga gamit na kailangan bukas.
+
+“Ano ang ginagawa mo?”
+Ang isang tanong sa halip na paghuhusga ay maaaring magbukas ng pintong muntik nang magsara.
+
+[vi]
+제목: Có khi mắt thấy cũng sai
+그림설명: Cha mẹ mỉm cười cùng nhìn màn hình điện thoại của con
+본문:
+Một ngày Khổng Tử bị đói,
+ông thấy học trò Nhan Hồi lén ăn cơm.
+Hóa ra cơm dính tro,
+và Nhan Hồi không nỡ bỏ đi.
+Khổng Tử than rằng ngay cả điều mắt thấy cũng không phải lúc nào cũng đáng tin.
+
+Thấy con nhìn điện thoại, ta nói:
+“Lại chơi game nữa à?”
+Nhưng trên màn hình lại là những thứ con cần mang theo vào ngày mai.
+
+“Con đang làm gì vậy?”
+Một câu hỏi thay cho sự phán đoán có thể mở cánh cửa vốn sắp khép lại.

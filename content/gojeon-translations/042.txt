@@ -1,0 +1,89 @@
+[en]
+제목: The Person Who Put Out the Fire and the Person Who Prevented It
+그림설명: A safety officer inspecting a workplace with a checklist
+본문:
+A visitor said to turn the chimney another way and move the firewood.
+The owner ignored him, and a fire broke out.
+Only the neighbor who put it out was invited to the feast.
+
+The person who handles an accident gets applause.
+The person who prevents it hears,
+“Nothing happened, so why make such a fuss?”
+
+A day when nothing happens is someone’s hard work.
+Today, thank that person first.
+
+[ja]
+제목: 火を消した人と、火を防いだ人
+그림설명: 点検表を持って作業場を見回る安全担当者
+본문:
+客が、煙突の向きを変え、薪を移しなさいと言いました。
+主人は聞き流し、火事になりました。
+宴には、火を消した隣人だけが招かれました。
+
+事故を収めた人は拍手を受けます。
+事故を防いだ人には、こう言われます。
+「何も起きなかったのに、なぜそんなに大げさなの」
+
+何も起きなかった一日は、誰かの努力の結果です。
+今日はその人に、先にありがとうと言いましょう。
+
+[id]
+제목: Orang yang Memadamkan Api dan Orang yang Mencegahnya
+그림설명: Petugas keselamatan memeriksa tempat kerja sambil membawa daftar pemeriksaan
+본문:
+Seorang tamu berkata agar arah cerobong diubah dan kayu bakar dipindahkan.
+Pemilik mengabaikannya, lalu kebakaran terjadi.
+Dalam pesta itu, hanya tetangga yang memadamkan api yang diundang.
+
+Orang yang menangani kecelakaan mendapat tepuk tangan.
+Orang yang mencegahnya justru mendengar,
+“Tidak terjadi apa-apa, mengapa begitu berlebihan?”
+
+Hari tanpa kejadian adalah hasil kerja keras seseorang.
+Hari ini, ucapkan terima kasih lebih dahulu kepada orang itu.
+
+[es]
+제목: Quien apagó el fuego y quien lo evitó
+그림설명: Un responsable de seguridad inspecciona el lugar de trabajo con una lista
+본문:
+Un visitante dijo que cambiaran la dirección de la chimenea y apartaran la leña.
+El dueño no hizo caso y se produjo un incendio.
+A la fiesta solo invitaron al vecino que lo apagó.
+
+Quien resuelve un accidente recibe aplausos.
+Quien lo evita escucha:
+«No ha pasado nada; ¿por qué tanto alboroto?»
+
+Un día sin incidentes es el resultado del esfuerzo de alguien.
+Hoy, demos las gracias primero a esa persona.
+
+[tl]
+제목: Ang Nagpatay ng Apoy at ang Pumigil Dito
+그림설명: Isang safety officer ang umiikot sa lugar ng trabaho dala ang checklist
+본문:
+Sinabi ng isang bisita na ibaling sa ibang direksiyon ang tsimenea at ilipat ang panggatong.
+Hindi ito pinansin ng may-ari at nagkaroon ng sunog.
+Ang kapitbahay lamang na nagpatay ng apoy ang inimbitahan sa handaan.
+
+Pinalakpakan ang taong umaayos ng aksidente.
+Ang pumipigil dito ay nakaririnig ng,
+“Wala namang nangyari, bakit sobra kang maingat?”
+
+Ang araw na walang nangyari ay bunga ng pagsisikap ng isang tao.
+Ngayong araw, magpasalamat muna tayo sa taong iyon.
+
+[vi]
+제목: Người dập lửa và người ngăn lửa
+그림설명: Nhân viên an toàn cầm bảng kiểm tra và đi xem xét nơi làm việc
+본문:
+Một vị khách bảo hãy xoay ống khói sang hướng khác và chuyển củi đi.
+Ông chủ bỏ ngoài tai, rồi hỏa hoạn xảy ra.
+Trong bữa tiệc, chỉ người hàng xóm dập lửa mới được mời.
+
+Người xử lý sự cố được vỗ tay.
+Người ngăn sự cố lại nghe:
+“Có chuyện gì xảy ra đâu, sao phải làm quá lên?”
+
+Một ngày bình yên là kết quả nỗ lực của ai đó.
+Hôm nay, hãy nói lời cảm ơn người ấy trước tiên.
