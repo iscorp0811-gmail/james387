@@ -536,8 +536,8 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 .hero-card { padding: 14px 16px; background: rgba(251, 248, 241, .05); }
 
 /* 압축형 진행률 (첫 화면·목록) */
-.progress-strip .ps-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.ps-label { font-size: .9rem; font-weight: 600; letter-spacing: .04em; color: var(--green-2); }
+.progress-strip .ps-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ps-label { white-space: nowrap; font-size: .9rem; font-weight: 600; letter-spacing: .04em; color: var(--green-2); }
 .ps-figure { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .ps-figure strong { font-family: var(--f-latin); font-size: 2rem; line-height: 1; font-weight: 600; color: var(--green); }
 .ps-figure span { color: var(--muted); font-size: .95rem; }
@@ -552,6 +552,11 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 .progress-strip.on-dark .ps-note { color: rgba(245, 239, 227, .8); }
 .section .progress-strip:not(.on-dark) { padding: 14px 18px; background: var(--paper); border: 1px solid var(--line); margin-bottom: 22px; }
 @media (max-width: 899px) { .hero .ps-note { display: none; } }  /* 모바일 첫 화면은 숫자만, 문구는 아래 원고지 영역에 */
+@media (max-width: 899px) {  /* 글자를 크게 봐도 제목·387·진행률 칸이 금빛 테두리를 넘지 않게 화면 폭에 맞춥니다 */
+  .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  .hero-ko { font-size: min(8.2vw, 2.2rem); white-space: nowrap; }
+  .hero-num { font-size: min(19vw, 5rem); }
+}
 
 /* 원고지 영역의 진행률 */
 .progress-label { font-size: .95rem; font-weight: 600; color: var(--green-2); letter-spacing: .04em; margin-bottom: 4px; }
