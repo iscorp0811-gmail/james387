@@ -71,10 +71,10 @@ Tú, que ahora estás encogido,
 no has retrocedido: estás caminando.
 
 [tl]
-제목: Bakit Tinitiklop ng Uod na Panukat ang Katawan Nito
-그림설명: Uod na panukat na nakabaluktot habang lumalakad sa luntiang sanga, may hamog ng umaga
+제목: Bakit Tinitiklop ng Inchworm ang Katawan Nito
+그림설명: Inchworm na nakabaluktot habang lumalakad sa luntiang sanga, may hamog ng umaga
 본문:
-Para makahakbang nang isa, tinitiklop ng uod na panukat ang katawan nito sa gitna.
+Para makahakbang nang isa, tinitiklop ng inchworm ang katawan nito sa gitna.
 Sabi ng I Ching, isang lumang aklat ng Tsina,
 umuurong ito upang makaunat.
 
