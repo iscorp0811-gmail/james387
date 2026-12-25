@@ -115,8 +115,9 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 
 @media (max-width: 959px) {
   .site-nav {
-    position: fixed; inset: 64px 0 0 0; background: var(--ivory);
-    padding: 12px var(--gutter) 40px; overflow-y: auto;
+    /* 머리글의 흐림 효과(backdrop-filter) 안에서는 fixed 가 화면이 아닌 머리글 크기에 갇히므로 absolute + 화면 높이로 펼칩니다. */
+    position: absolute; top: 100%; left: 0; right: 0; height: calc(100vh - 64px); height: calc(100dvh - 64px); background: var(--ivory);
+    padding: 12px var(--gutter) 48px; overflow-y: auto; overscroll-behavior: contain;
     opacity: 0; visibility: hidden; transform: translateY(-8px);
     transition: opacity .3s var(--ease), transform .3s var(--ease), visibility 0s .3s;
   }
