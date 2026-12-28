@@ -10,6 +10,7 @@ import { loadStories, parseFrontMatter, mapKeys, parseBool, TOPICS, pad3 } from 
 import { decodeText, csvToObjects } from './lib/csv.mjs';
 import { loadTranslations, loadUi, hashSource, LANGS, FOREIGN, T_PAGES } from './lib/i18n.mjs';
 import { loadSaja, SAJA_CATS, SAJA_INFO } from './lib/saja.mjs';
+import { loadField, FIELD_INFO } from './lib/field.mjs';
 import { loadGojeon, loadGojeonTranslations, GOJEON_CATS, GOJEON_INFO, GOJEON_T } from './lib/gojeon.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,6 +47,12 @@ if (SAJA.errors.length) {
   process.exit(1);
 }
 console.log(`📜 사자풀이 원고 검사 완료: ${SAJA.list.length}편`);
+const FIELD = loadField(ROOT);
+if (FIELD.errors.length) {
+  console.error('\n❌ 현장 이야기 원고에 고쳐야 할 부분이 있습니다:\n' + FIELD.errors.map((x) => ' - ' + x).join('\n'));
+  process.exit(1);
+}
+console.log(`🏭 현장 이야기 원고 검사 완료: ${FIELD.list.length}편`);
 const GOJEON = loadGojeon(ROOT);
 if (GOJEON.errors.length) {
   console.error('\n❌ 고전이야기 원고에 고쳐야 할 부분이 있습니다:\n' + GOJEON.errors.map((x) => ' - ' + x).join('\n'));
@@ -192,6 +199,7 @@ const NAV = [
   { key: 'topics', href: 'topics/', ko: '주제별 이야기', en: 'Topics' },
   { key: 'saja', href: 'saja/', ko: '사자풀이', en: 'Four-Word Wisdom' },
   ...(GOJEON.list.length ? [{ key: 'gojeon', href: 'gojeon/', ko: '고전이야기', en: 'Old Tales for Today' }] : []),
+  ...(FIELD.list.length ? [{ key: 'field', href: 'field/', ko: '현장 이야기', en: FIELD_INFO.en }] : []),
   { key: 'daughter', href: 'for-my-daughter/', ko: '딸에게', en: 'For My Daughter' },
   { key: 'about', href: 'about/', ko: '작가 소개', en: 'About James' },
   { key: 'books', href: 'books/', ko: '전자책', en: 'Books' },
@@ -889,6 +897,67 @@ if (GOJEON.list.length) {
       jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, inLanguage: 'ko-KR', author: personLd, mainEntityOfPage: pageUrl, position: x.number, isPartOf: G_LD, ...(x.image ? { image: abs(x.image) } : {}) },
     }));
     addSitemap(`gojeon/${x.id}/`, BUILD_DATE, '0.7');
+  });
+}
+
+/* --- 현장 이야기 (서재) — 공개한 글이 한 편도 없으면 서재와 메뉴를 만들지 않습니다 --- */
+if (FIELD.list.length) {
+  const fUrl = (x) => u(`field/${x.id}/`);
+  const F_LD = { '@type': 'CreativeWorkSeries', name: FIELD_INFO.title, alternateName: FIELD_INFO.en, url: abs('field/') };
+  const cards = FIELD.list.map((x) => `<li class="reveal"><a class="saja-card gojeon-card" href="${fUrl(x)}">
+  ${x.image ? `<img class="gojeon-card-img" src="${u(x.image)}" alt="" loading="lazy" decoding="async">` : ''}
+  <span class="saja-card-no">No. ${x.id}</span>
+  <h2 class="gojeon-card-title">${e(x.title)}</h2>
+  ${x.summary ? `<span class="field-card-sum">${e(x.summary)}</span>` : ''}
+  <span class="saja-card-cat">${e(x.cat)}</span>
+</a></li>`).join('\n');
+  write('field/index.html', layout({
+    title: FIELD_INFO.title, description: `${FIELD_INFO.title} — ${FIELD_INFO.subtitle}. 고기를 고르는 법과 일하는 법을 현장의 말로 적습니다.`,
+    pathName: 'field/', section: 'field',
+    body: `<header class="page-head saja-head"><div class="wrap narrow">
+  <p class="kicker">${e(FIELD_INFO.en)}</p>
+  <h1>${e(FIELD_INFO.title)}</h1>
+  <p class="saja-sub">${e(FIELD_INFO.subtitle)}</p>
+</div></header><section class="section tight"><div class="wrap narrow"><ul class="saja-grid" role="list">${cards}</ul></div></section>`,
+    jsonLd: { '@context': 'https://schema.org', ...F_LD, inLanguage: 'ko-KR', author: personLd },
+  }));
+  addSitemap('field/', BUILD_DATE, '0.8');
+  FIELD.list.forEach((x, i) => {
+    const prev = FIELD.list[i - 1];
+    const next = FIELD.list[i + 1];
+    const pageUrl = abs(`field/${x.id}/`);
+    const shareText = `${FIELD_INFO.title} No.${x.id} — ${x.title}`;
+    const body = `<article class="saja-ep">
+  <header class="saja-ep-head"><div class="wrap narrow">
+    <p class="saja-ep-series"><a href="${u('field/')}">${e(FIELD_INFO.title)}</a> <span>No. ${x.id}</span></p>
+    <h1 class="gojeon-title">${e(x.title)}</h1>
+    <p class="saja-ep-cat"><span class="chip">${e(x.cat)}</span></p>
+  </div></header>
+  <div class="wrap narrow">
+    ${x.image ? `<figure class="gojeon-fig"><img src="${u(x.image)}" alt="${e(x.imageAlt)}" decoding="async"></figure>` : ''}
+    <div class="prose gojeon-prose">${md(x.body)}</div>
+    ${ORNAMENT}
+    <div class="story-actions">
+      ${x.threads ? `<a class="btn btn-green" href="${e(x.threads)}" target="_blank" rel="noopener">${ICON.threads} 스레드 원문 보기</a>` : ''}
+      <div class="share" data-share data-title="${e(shareText)}" data-url="${e(pageUrl)}">
+        <button type="button" class="btn btn-line" data-copy>${ICON.link} 링크 복사</button>
+        <button type="button" class="btn btn-line" data-native-share hidden>${ICON.share} 공유하기</button>
+        <a class="btn btn-line" href="https://www.threads.com/intent/post?text=${encodeURIComponent(shareText)}&amp;url=${encodeURIComponent(pageUrl)}" target="_blank" rel="noopener">${ICON.threads} 스레드에 공유</a>
+      </div>
+    </div>
+  </div>
+  <nav class="pager wrap narrow" aria-label="이전 편, 다음 편">
+    ${prev ? `<a class="pager-link prev" href="${fUrl(prev)}" rel="prev"><span class="pager-dir">${ICON.arrowL} 이전 편</span><span class="pager-title"><em>${prev.id}</em> ${e(prev.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+    ${next ? `<a class="pager-link next" href="${fUrl(next)}" rel="next"><span class="pager-dir">다음 편 ${ICON.arrowR}</span><span class="pager-title"><em>${next.id}</em> ${e(next.title)}</span></a>` : '<span class="pager-link empty"></span>'}
+  </nav>
+  <div class="wrap narrow back-wrap"><a class="btn btn-line" href="${u('field/')}">${ICON.arrowL} 현장 이야기 목록으로</a></div>
+</article>`;
+    write(`field/${x.id}/index.html`, layout({
+      title: `${x.title} — ${FIELD_INFO.title}`, description: (x.summary || x.body.replace(/\s+/g, ' ')).slice(0, 160),
+      pathName: `field/${x.id}/`, body, section: 'field', ogType: 'article', ...(x.image ? { image: x.image } : {}),
+      jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, inLanguage: 'ko-KR', author: personLd, mainEntityOfPage: pageUrl, position: x.number, isPartOf: F_LD, ...(x.image ? { image: abs(x.image) } : {}) },
+    }));
+    addSitemap(`field/${x.id}/`, BUILD_DATE, '0.7');
   });
 }
 
