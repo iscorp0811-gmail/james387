@@ -113,7 +113,7 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 .site-nav a { text-decoration: none; display: flex; }
 .site-nav .en { font-family: var(--f-latin); font-style: italic; color: var(--gold); }
 
-@media (max-width: 959px) {
+@media (max-width: 1199px) {
   .site-nav {
     /* 머리글의 흐림 효과(backdrop-filter) 안에서는 fixed 가 화면이 아닌 머리글 크기에 갇히므로 absolute + 화면 높이로 펼칩니다. */
     position: absolute; top: 100%; left: 0; right: 0; height: calc(100vh - 64px); height: calc(100dvh - 64px); background: var(--ivory);
@@ -129,7 +129,7 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
   .nav-threads svg { vertical-align: -1px; }
   body.nav-open { overflow: hidden; }
 }
-@media (min-width: 960px) {
+@media (min-width: 1200px) {
   .menu-btn { display: none; }
   .header-inner { min-height: 76px; }
   .site-nav ul { display: flex; gap: 4px; align-items: center; }
@@ -141,6 +141,9 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
   .nav-threads a { border: 1px solid var(--green); border-radius: 999px; padding: 6px 16px; margin-left: 8px; color: var(--green); }
   .nav-threads a::after { display: none; }
   .nav-threads a:hover { background: var(--green); color: var(--ivory); }
+  html[lang^="ko"] .site-nav a { white-space: nowrap; padding-inline: 9px; }
+  html[lang^="ko"] .site-nav a::after { left: 9px; right: 9px; }
+  html[lang^="ko"] .site-nav .nav-threads a { flex-direction: row; gap: 5px; padding: 6px 14px; }
 }
 
 /* ---------- 버튼·칩 ---------- */
@@ -726,7 +729,7 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
    V4 — 언어 선택(지구본) · 다국어 · 번역 현황
    ========================================================== */
 .header-tools { display: flex; align-items: center; gap: 8px; }
-@media (min-width: 960px) { .header-tools { order: 3; } .site-nav { order: 2; margin-left: auto; } }
+@media (min-width: 1200px) { .header-tools { order: 3; } .site-nav { order: 2; margin-left: auto; } }
 .lang-switch { position: relative; }
 .lang-switch > summary {
   list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 12px;
@@ -795,7 +798,7 @@ html:not([lang="ko"]):not([lang="ja"]) .prose { word-break: normal; overflow-wra
 .brand-text strong, .brand-text small { white-space: nowrap; }
 .brand { min-width: 0; flex-shrink: 1; }
 /* 좁은 휴대폰: 로고 글자가 버튼 밑으로 겹치지 않게 (넘치면 … 로 줄임) */
-@media (max-width: 959px) {
+@media (max-width: 1199px) {
   .brand-text { min-width: 0; overflow: hidden; }
   .brand-text strong, .brand-text small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
@@ -823,7 +826,7 @@ html[lang="ja"] .motto p, html[lang="ja"] .motto-note, html[lang="ja"] .portrait
 @media (min-width: 860px) { .footer-share { grid-column: 1 / -1; } }
 /* 모바일: 손가락으로 누르기 편한 크기(44px 이상) */
 .footer-links a { min-height: 44px; }
-@media (max-width: 959px) {
+@media (max-width: 1199px) {
   .site-nav a { min-height: 56px; align-items: center; }
   .lang-switch summary, .menu-btn { min-height: 44px; }
   .story-actions .share { width: 100%; }
@@ -910,3 +913,4 @@ html[lang="ja"] .motto p, html[lang="ja"] .motto-note, html[lang="ja"] .portrait
 .gojeon-fig { margin: 0 auto 32px; max-width: 640px; }
 .gojeon-fig img { display: block; width: 100%; height: auto; }
 .gojeon-prose { word-break: keep-all; }
+.field-card-sum { display: block; margin-top: 8px; font-size: .95rem; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
