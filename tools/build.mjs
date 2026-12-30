@@ -295,6 +295,7 @@ ${body}
     <ul class="footer-links">
       ${NAV.slice(1).map((n) => `<li><a href="${u(n.href)}">${n.ko}</a></li>`).join('')}
       <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a></li>
+      ${config.contactEmail ? `<li><a href="mailto:${e(config.contactEmail)}">문의 ${e(config.contactEmail)}</a></li>` : ''}
     </ul>
     <div class="footer-share" data-share data-url="${e(abs(''))}" data-title="${e(config.title)}">
       <button type="button" class="btn btn-ghost btn-sm" data-copy>${ICON.link} 홈페이지 주소 복사</button>
@@ -1249,6 +1250,7 @@ function foreignChrome(lang, t, section) {
       ${items.slice(1).map((n) => `<li><a href="${u(n.href)}">${e(n.label)}</a></li>`).join('')}
       <li><a href="${u('')}" lang="ko" hreflang="ko">한국어 · ${e(t.koreanHome)}</a></li>
       <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a></li>
+      ${config.contactEmail ? `<li><a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a></li>` : ''}
     </ul>
     <p class="copyright">${e(t.copyright.replace('{year}', YEAR))}</p>
   </div>`;
@@ -1415,7 +1417,7 @@ function buildForeign() {
       if (key === 'about') {
         body = `${pageHead({ kicker: 'About James', title: e(tr.title), lead: e(tr.subtitle) })}
 <section class="section tight"><div class="wrap about-layout">
-  <figure class="portrait reveal">${PHOTO ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 320px, calc(100vw - 40px)', cls: 'portrait-img' }) : ''}<figcaption><span class="epigraph">“${e(t.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">${e(t.mottoLabel)}</span><span class="cap-name">${e(config.author)}</span><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a></figcaption></figure>
+  <figure class="portrait reveal">${PHOTO ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 320px, calc(100vw - 40px)', cls: 'portrait-img' }) : ''}<figcaption><span class="epigraph">“${e(t.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">${e(t.mottoLabel)}</span><span class="cap-name">${e(config.author)}</span><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a>${config.contactEmail ? `<br><a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a>` : ''}</figcaption></figure>
   <div class="prose about-prose signed">${prose}</div>
 </div><div class="wrap narrow">${note}</div></section>`;
       } else if (key === 'daughter') {
