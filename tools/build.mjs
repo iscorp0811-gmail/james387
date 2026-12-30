@@ -450,7 +450,7 @@ const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p),
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <p class="hero-kicker reveal">${e(config.author)} · Essays on Life</p>
-      <h1 class="hero-title reveal"><span class="hero-ko">JAMES의<br>인생 이야기</span><span class="hero-num" aria-hidden="true">387</span><span class="sr-only">387</span></h1>
+      <h1 class="hero-title reveal"><span class="hero-ko">JAMES의 <br>인생 이야기</span> <span class="hero-num">387</span></h1>
       <p class="hero-slogan reveal"><span lang="en">${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
       <div class="hero-actions reveal">
         <a class="btn btn-gold" href="${u('stories/')}">이야기 읽기</a>
@@ -990,6 +990,11 @@ if (FIELD.list.length) {
     <a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a>
   </figcaption></figure>
   <div class="prose about-prose signed">${mdPage(p)}</div>
+</div>
+<div class="wrap narrow about-contact">
+  <h2 class="list-h">이야기는 스레드에서 이어집니다</h2>
+  <p class="plan-note">글을 읽고 떠오른 생각이나 하고 싶은 말씀은 스레드 댓글이나 메시지로 남겨 주세요.${config.contactEmail ? ` 이메일은 <a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a> 입니다.` : ''}</p>
+  <div class="center-actions left"><a class="btn btn-green" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 스레드에서 이야기 나누기</a><a class="btn btn-line" href="${u('subscribe/')}">${ICON.rss} 새 글 소식 받기</a></div>
 </div></section>`;
   write('about/index.html', layout({ title: p.title || '작가 소개', description: `${config.author} — ${p.subtitle || config.brandMessage} ${config.motto || ''}`.trim(), pathName: 'about/', body, section: 'about', image: PHOTO ? PHOTO.og : '', jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personLd } }));
   addSitemap('about/', BUILD_DATE, '0.6');
