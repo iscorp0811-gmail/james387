@@ -3,11 +3,11 @@
 언어: tl
 제목: "Tungkol kay James"
 부제: "Isang taong nakikipagkilala sa kapwa, natututo sa buhay, at nag-iiwan ng mga kuwento."
-상태: 초안
+상태: 공개
 원문해시: 8bf099eb10fd
-번역방식: 로드(Claude) 번역
+번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
-검토자:
+검토자: ChatGPT
 줄바꿈: 문단
 ---
 ## Paano naging kuwento ang mga taong lumipas
@@ -32,7 +32,7 @@ Kung babalikan ko, ang lahat ng panahong iyon ang humubog sa kung sino ako ngayo
 
 Gustong-gusto ko ang kasabihang ito. Ang papel na minsang bumalot sa insenso ay patuloy na may banayad na bango kahit lumipas ang panahon.
 
-Sa tingin ko, ganoon din ang tao. Hindi ba't unti-unting nagbabago ang ating salita at gawa, ang ating mukha at ugali, ayon sa kung ano ang iniingatan natin sa puso?
+Sa tingin ko, ganoon din ang tao. Hindi ba't unti-unting nagbabago ang ating salita at gawa, ang ating ekspresyon at saloobin, ayon sa kung ano ang iniingatan natin sa puso?
 
 Sa taong namumuhay nang may magandang puso, kusang lumalabas ang kagandahan kahit hindi siya mag-ayos o magpasikat. Para sa akin, iyon ang tunay na dangal.
 
@@ -44,11 +44,11 @@ Ganoon din ang gusto kong maging. At sana, maramdaman din nang banayad ang bango
 
 ## Bakit ako sumusulat ng 387 kuwento
 
-Habang tumatanda tayo, may mga bagay na unti-unti nating nauunawaan. Ang mga hindi natin nakita noong bata pa tayo, ang halaga ng mga inakala nating karaniwan lang, at ang mga sandaling mas malalim ang naiiwan dahil hindi na natin mababalikan.
+Habang tumatanda tayo, may mga bagay na unti-unti nating nauunawaan. Ang mga hindi natin nakita noong mas bata pa tayo, ang halaga ng mga inakala nating karaniwan lang, at ang mga sandaling mas malalim ang naiiwan dahil hindi na natin mababalikan.
 
 Ayaw kong basta na lang lumipas ang mga kuwentong iyon.
 
-Gusto kong iwan ang mga ito sa mahal kong pamilya, sa mga taong haharap pa sa buhay, at sa sinumang naglalakad sa daang katulad ng sa akin.
+Gusto kong iwan ang mga ito sa mahal kong pamilya, sa mga taong mahaba pa ang tatahaking landas sa buhay, at sa sinumang naglalakad sa daang katulad ng sa akin.
 
 Doon nagsimula ang *Mga Kuwento ng Buhay ni JAMES 387*.
 

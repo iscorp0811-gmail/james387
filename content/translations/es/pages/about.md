@@ -3,11 +3,11 @@
 언어: es
 제목: "Sobre James"
 부제: "Alguien que conoce a las personas, aprende de la vida y deja historias."
-상태: 초안
+상태: 공개
 원문해시: 8bf099eb10fd
-번역방식: 로드(Claude) 번역
+번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
-검토자:
+검토자: ChatGPT
 줄바꿈: 문단
 ---
 ## Cómo los años se hicieron historias
@@ -34,7 +34,7 @@ Es una frase que me gusta mucho. El papel que guardó incienso sigue desprendien
 
 Creo que las personas somos iguales. Según lo que llevamos en el corazón al vivir, ¿no van cambiando poco a poco nuestras palabras y acciones, nuestra expresión y nuestra actitud?
 
-De quien vive con un corazón bello brota la elegancia de forma natural, sin necesidad de adornarse ni de lucirse. Creo que esa es la verdadera dignidad.
+De quien vive con un corazón noble brota la elegancia de forma natural, sin necesidad de adornarse ni de lucirse. Creo que esa es la verdadera dignidad.
 
 Una persona que lleva un buen corazón, más que buena ropa. Una persona que hace cosas hermosas, más que decir palabras hermosas.
 
@@ -62,7 +62,7 @@ Ojalá sea un lugar al que se pueda venir en cualquier momento, para leer una hi
 
 No quiero dar lecciones a nadie con mis textos. Solo quiero compartir lo que encontré en el camino que recorrí antes.
 
-Si lo que escribo da un pequeño consuelo en el día cansado de alguien, o le ayuda a pensarlo una vez más ante una decisión importante, con eso me basta.
+Si lo que escribo da un pequeño consuelo a alguien en un día agotador, o le ayuda a pensarlo una vez más ante una decisión importante, con eso me basta.
 
 Para mí, escribir es otra forma de conversar. Valoraré la sinceridad más que las frases vistosas, y la comprensión profunda de una sola persona más que el aplauso de muchas.
 

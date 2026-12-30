@@ -3,11 +3,11 @@
 언어: en
 제목: "About James"
 부제: "Someone who meets people, learns from life, and leaves stories behind."
-상태: 초안
+상태: 공개
 원문해시: 8bf099eb10fd
-번역방식: 로드(Claude) 번역
+번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
-검토자:
+검토자: ChatGPT
 줄바꿈: 문단
 ---
 ## How the years became stories
@@ -60,11 +60,11 @@ I hope it can be a place you visit at any time, to read a story that touches you
 
 ## Why I write
 
-I do not want to teach anyone through my writing. I only want to share what I found on the road I walked first.
+I do not want to teach anyone through my writing. I only want to share what I discovered along the path I have already traveled.
 
 If my writing brings a little comfort to someone's tired day, or gives someone a reason to think once more before an important choice, that is enough for me.
 
-To me, writing is another kind of conversation. I will value sincerity over fancy sentences, and the deep understanding of one person over the applause of many.
+To me, writing is another kind of conversation. I will value sincerity over fancy sentences, and the heartfelt connection I share with just one person over the applause of many.
 
 > Even a single line, if it can move one person's heart.
 
