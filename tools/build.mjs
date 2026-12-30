@@ -1444,7 +1444,7 @@ function buildForeign() {
       if (key === 'about') {
         body = `${pageHead({ kicker: 'About James', title: e(tr.title), lead: e(tr.subtitle) })}
 <section class="section tight"><div class="wrap about-layout">
-  <figure class="portrait reveal">${PHOTO ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 320px, calc(100vw - 40px)', cls: 'portrait-img' }) : ''}<figcaption><span class="epigraph">“${e(t.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">${e(t.mottoLabel)}</span><span class="cap-name">${e(config.author)}</span><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a>${config.contactEmail ? `<br><a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a>` : ''}</figcaption></figure>
+  <figure class="portrait reveal">${PHOTO ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 320px, calc(100vw - 40px)', cls: 'portrait-img' }) : ''}<figcaption><span class="epigraph">“${e(t.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">${e(t.mottoLabel)}</span><span class="cap-name">${e(config.author)}</span><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a>${config.contactEmail ? `<a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a>` : ''}</figcaption></figure>
   <div class="prose about-prose signed">${prose}</div>
 </div><div class="wrap narrow">${note}</div></section>`;
       } else if (key === 'daughter') {
