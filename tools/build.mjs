@@ -296,6 +296,7 @@ ${body}
       ${NAV.slice(1).map((n) => `<li><a href="${u(n.href)}">${n.ko}</a></li>`).join('')}
       <li><a href="${u('privacy/')}">개인정보 안내</a></li>
       <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a></li>
+      ${config.contactEmail ? `<li><a href="mailto:${e(config.contactEmail)}">문의 ${e(config.contactEmail)}</a></li>` : ''}
     </ul>
     <div class="footer-share" data-share data-url="${e(abs(''))}" data-title="${e(config.title)}">
       <button type="button" class="btn btn-ghost btn-sm" data-copy>${ICON.link} 홈페이지 주소 복사</button>
@@ -451,7 +452,7 @@ const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p),
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <p class="hero-kicker reveal">${e(config.author)} · Essays on Life</p>
-      <h1 class="hero-title reveal"><span class="hero-ko">JAMES의<br>인생 이야기</span><span class="hero-num" aria-hidden="true">387</span><span class="sr-only">387</span></h1>
+      <h1 class="hero-title reveal"><span class="hero-ko">JAMES의 <br>인생 이야기</span> <span class="hero-num">387</span></h1>
       <p class="hero-slogan reveal"><span lang="en">${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
       <div class="hero-actions reveal">
         <a class="btn btn-gold" href="${u('stories/')}">이야기 읽기</a>
@@ -991,6 +992,11 @@ if (FIELD.list.length) {
     <a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a>
   </figcaption></figure>
   <div class="prose about-prose signed">${mdPage(p)}</div>
+</div>
+<div class="wrap narrow about-contact">
+  <h2 class="list-h">이야기는 스레드에서 이어집니다</h2>
+  <p class="plan-note">글을 읽고 떠오른 생각이나 하고 싶은 말씀은 스레드 댓글이나 메시지로 남겨 주세요.${config.contactEmail ? ` 이메일은 <a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a> 입니다.` : ''}</p>
+  <div class="center-actions left"><a class="btn btn-green" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 스레드에서 이야기 나누기</a><a class="btn btn-line" href="${u('subscribe/')}">${ICON.rss} 새 글 소식 받기</a></div>
 </div></section>`;
   write('about/index.html', layout({ title: p.title || '작가 소개', description: `${config.author} — ${p.subtitle || config.brandMessage} ${config.motto || ''}`.trim(), pathName: 'about/', body, section: 'about', image: PHOTO ? PHOTO.og : '', jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personLd } }));
   addSitemap('about/', BUILD_DATE, '0.6');
@@ -1271,6 +1277,7 @@ function foreignChrome(lang, t, section) {
       <li><a href="${u('')}" lang="ko" hreflang="ko">한국어 · ${e(t.koreanHome)}</a></li>
       <li><a href="${u('privacy/')}">Privacy</a></li>
       <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a></li>
+      ${config.contactEmail ? `<li><a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a></li>` : ''}
     </ul>
     <p class="copyright">${e(t.copyright.replace('{year}', YEAR))}</p>
   </div>`;
@@ -1437,7 +1444,7 @@ function buildForeign() {
       if (key === 'about') {
         body = `${pageHead({ kicker: 'About James', title: e(tr.title), lead: e(tr.subtitle) })}
 <section class="section tight"><div class="wrap about-layout">
-  <figure class="portrait reveal">${PHOTO ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 320px, calc(100vw - 40px)', cls: 'portrait-img' }) : ''}<figcaption><span class="epigraph">“${e(t.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">${e(t.mottoLabel)}</span><span class="cap-name">${e(config.author)}</span><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a></figcaption></figure>
+  <figure class="portrait reveal">${PHOTO ? authorPicture({ loading: 'eager', sizes: '(min-width: 860px) 320px, calc(100vw - 40px)', cls: 'portrait-img' }) : ''}<figcaption><span class="epigraph">“${e(t.motto.replace(/[.。]$/, ''))}”</span><span class="epi-note">${e(t.mottoLabel)}</span><span class="cap-name">${e(config.author)}</span><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a>${config.contactEmail ? `<br><a href="mailto:${e(config.contactEmail)}">${e(config.contactEmail)}</a>` : ''}</figcaption></figure>
   <div class="prose about-prose signed">${prose}</div>
 </div><div class="wrap narrow">${note}</div></section>`;
       } else if (key === 'daughter') {
