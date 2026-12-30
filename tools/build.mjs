@@ -294,6 +294,7 @@ ${body}
     </div>
     <ul class="footer-links">
       ${NAV.slice(1).map((n) => `<li><a href="${u(n.href)}">${n.ko}</a></li>`).join('')}
+      <li><a href="${u('privacy/')}">개인정보 안내</a></li>
       <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">스레드 @${e(config.threadsHandle)}</a></li>
     </ul>
     <div class="footer-share" data-share data-url="${e(abs(''))}" data-title="${e(config.title)}">
@@ -1028,6 +1029,31 @@ if (FIELD.list.length) {
   addSitemap('books/', BUILD_DATE, '0.5');
 }
 
+/* --- 개인정보 안내 · 문의 (content/pages/privacy.md) --- */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'content/pages/privacy.md'), 'utf8');
+  const effective = String(parseFrontMatter(src).data['시행일'] || '').trim();
+  const p = readPage('privacy');
+  if (config.analytics?.ga4) throw new Error('GA4를 켜려면 content/pages/privacy.md 의 방문자 집계 안내를 먼저 고쳐 주세요.');
+  const visit = config.analytics?.goatcounter
+    ? `어떤 글이 읽히는지 알기 위해\n[GoatCounter](https://www.goatcounter.com/privacy) 라는 집계 도구를 씁니다.\n\n- 모으는 것: 본 페이지, 들어온 경로, 국가 등 대략적인 지역, 브라우저와 운영체제, 언어, 화면 크기\n- 쿠키를 쓰지 않으며, IP 주소는 저장하지 않습니다. (지역을 알아내고 같은 방문을 구분하는 데 잠시 쓰입니다)\n- 자료는 핀란드와 독일의 서버에 보관되며, 누구인지 알 수 없는 합계로 봅니다.`
+    : '지금은 방문자를 세는 도구를\n쓰지 않습니다.\n쓰게 되면 이 안내에 먼저 적겠습니다.';
+  const contact = config.contactEmail
+    ? `홈페이지와 개인정보에 관한 문의,\n출판·제휴 문의는 아래 이메일로 보내 주세요.\n\n**[${config.contactEmail}](mailto:${config.contactEmail})**\n\n보내 주신 이메일 주소와 내용은\n답변하는 데에만 쓰며,\n지워 달라고 하시면 지웁니다.`
+    : `문의는 스레드 [@${config.threadsHandle}](${config.threadsUrl}) 로 보내 주세요.`;
+  const visitEn = config.analytics?.goatcounter
+    ? 'We use [GoatCounter](https://www.goatcounter.com/privacy) to count page views. It sets no cookies and does not store IP addresses. It records pages viewed, referrer, approximate location, browser, operating system, language and screen width.'
+    : 'We do not use any visitor-counting tool at the moment.';
+  const contactEn = config.contactEmail
+    ? `Contact: [${config.contactEmail}](mailto:${config.contactEmail})`
+    : `Contact: [@${config.threadsHandle}](${config.threadsUrl}) on Threads`;
+  p.body = p.body.replace('{{방문자집계}}', () => visit).replace('{{문의}}', () => contact).replace('{{visitors}}', () => visitEn).replace('{{contact}}', () => contactEn);
+  const body = `${pageHead({ kicker: 'Privacy', title: e(p.title), lead: brText(p.subtitleRaw) })}
+<section class="section tight"><div class="wrap narrow"><div class="prose">${mdPage(p)}<p>시행일: ${fmtDate(effective)}</p></div></div></section>`;
+  write('privacy/index.html', layout({ title: p.title, description: p.subtitle, pathName: 'privacy/', body }));
+  addSitemap('privacy/', effective, '0.3');
+}
+
 /* --- V4.1 새 글 소식 받기 (무료 · 개인정보 수집 없음) --- */
 {
   const feedUrl = abs('feed.xml');
@@ -1243,6 +1269,7 @@ function foreignChrome(lang, t, section) {
     <ul class="footer-links">
       ${items.slice(1).map((n) => `<li><a href="${u(n.href)}">${e(n.label)}</a></li>`).join('')}
       <li><a href="${u('')}" lang="ko" hreflang="ko">한국어 · ${e(t.koreanHome)}</a></li>
+      <li><a href="${u('privacy/')}">Privacy</a></li>
       <li><a href="${e(config.threadsUrl)}" target="_blank" rel="noopener">Threads @${e(config.threadsHandle)}</a></li>
     </ul>
     <p class="copyright">${e(t.copyright.replace('{year}', YEAR))}</p>
