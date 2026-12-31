@@ -10,7 +10,7 @@ import { loadStories, parseFrontMatter, mapKeys, parseBool, TOPICS, pad3 } from 
 import { decodeText, csvToObjects } from './lib/csv.mjs';
 import { loadTranslations, loadUi, hashSource, LANGS, FOREIGN, T_PAGES } from './lib/i18n.mjs';
 import { loadSaja, SAJA_CATS, SAJA_INFO } from './lib/saja.mjs';
-import { loadField, FIELD_INFO } from './lib/field.mjs';
+import { loadField, loadFieldTranslations, FIELD_INFO, FIELD_T } from './lib/field.mjs';
 import { loadGojeon, loadGojeonTranslations, GOJEON_CATS, GOJEON_INFO, GOJEON_T } from './lib/gojeon.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +48,8 @@ if (SAJA.errors.length) {
 }
 console.log(`📜 사자풀이 원고 검사 완료: ${SAJA.list.length}편`);
 const FIELD = loadField(ROOT);
+const FIELD_TR = loadFieldTranslations(ROOT, FIELD.list);
+FIELD.errors.push(...FIELD_TR.errors);
 if (FIELD.errors.length) {
   console.error('\n❌ 현장 이야기 원고에 고쳐야 할 부분이 있습니다:\n' + FIELD.errors.map((x) => ' - ' + x).join('\n'));
   process.exit(1);
@@ -142,6 +144,8 @@ function foreignPath(lang, koPath) {
   if (m) { const t = L.stories.get(Number(m[1])); return t && t.visible ? `${lang}/${koPath}` : ''; }
   const g = koPath.match(/^gojeon\/(?:([a-z]+|\d{3})\/)?$/);
   if (g) { const gl = GOJEON_TR.byLang[lang] || []; return (g[1] ? gl.some((x) => x.id === g[1] || x.cat === g[1]) : gl.length) ? `${lang}/${koPath}` : ''; }
+  const fm = koPath.match(/^field\/(?:(\d{3})\/)?$/);
+  if (fm) { const fl = FIELD_TR.byLang[lang] || []; return (fm[1] ? fl.some((x) => x.id === fm[1]) : fl.length) ? `${lang}/${koPath}` : ''; }
   const key = Object.entries(T_PAGES).find(([, v]) => v === koPath)?.[0];
   if (key) { const t = L.pages[key]; return t && t.visible ? `${lang}/${koPath}` : ''; }
   return '';
@@ -902,6 +906,12 @@ if (GOJEON.list.length) {
   });
 }
 
+/* 현장 이야기 영상 — 영상이 있으면 그림 대신 맨 위에 놓습니다 (자동 재생 없음) */
+const fieldMedia = (x) => (x.video
+  ? `<figure class="field-video"><video controls playsinline preload="metadata" width="720" height="1280"${x.video.poster ? ` poster="${u(x.video.poster)}"` : ''} aria-label="${e(x.videoAlt || x.title)}"><source src="${u(x.video.src)}" type="video/mp4"></video></figure>`
+  : x.image ? `<figure class="gojeon-fig"><img src="${u(x.image)}" alt="${e(x.imageAlt)}" decoding="async"></figure>` : '');
+const fieldVideoLd = (x, lang) => (x.video ? { video: { '@type': 'VideoObject', name: x.title, description: x.videoAlt || x.summary || x.title, contentUrl: abs(x.video.src), thumbnailUrl: abs(x.video.poster || x.image), uploadDate: x.date, inLanguage: lang } } : {});
+
 /* --- 현장 이야기 (서재) — 공개한 글이 한 편도 없으면 서재와 메뉴를 만들지 않습니다 --- */
 if (FIELD.list.length) {
   const fUrl = (x) => u(`field/${x.id}/`);
@@ -936,7 +946,7 @@ if (FIELD.list.length) {
     <p class="saja-ep-cat"><span class="chip">${e(x.cat)}</span></p>
   </div></header>
   <div class="wrap narrow">
-    ${x.image ? `<figure class="gojeon-fig"><img src="${u(x.image)}" alt="${e(x.imageAlt)}" decoding="async"></figure>` : ''}
+    ${fieldMedia(x)}
     <div class="prose gojeon-prose">${md(x.body)}</div>
     ${ORNAMENT}
     <div class="story-actions">
@@ -957,7 +967,7 @@ if (FIELD.list.length) {
     write(`field/${x.id}/index.html`, layout({
       title: `${x.title} — ${FIELD_INFO.title}`, description: (x.summary || x.body.replace(/\s+/g, ' ')).slice(0, 160),
       pathName: `field/${x.id}/`, body, section: 'field', ogType: 'article', ...(x.image ? { image: x.image } : {}),
-      jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, inLanguage: 'ko-KR', author: personLd, mainEntityOfPage: pageUrl, position: x.number, isPartOf: F_LD, ...(x.image ? { image: abs(x.image) } : {}) },
+      jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, inLanguage: 'ko-KR', author: personLd, mainEntityOfPage: pageUrl, position: x.number, isPartOf: F_LD, ...(x.image ? { image: abs(x.image) } : {}), ...fieldVideoLd(x, 'ko-KR') },
     }));
     addSitemap(`field/${x.id}/`, BUILD_DATE, '0.7');
   });
@@ -1264,6 +1274,7 @@ function foreignChrome(lang, t, section) {
     { key: 'home', href: `${lang}/`, label: t.nav.home },
     { key: 'stories', href: `${lang}/stories/`, label: t.nav.stories },
     ...(GOJEON_TR.byLang[lang].length ? [{ key: 'gojeon', href: `${lang}/gojeon/`, label: GOJEON_T[lang].title }] : []),
+    ...(FIELD_TR.byLang[lang].length ? [{ key: 'field', href: `${lang}/field/`, label: FIELD_T[lang].title }] : []),
     ...Object.entries(T_PAGES).filter(([k]) => L.pages[k] && L.pages[k].visible).map(([k, v]) => ({ key: k, href: `${lang}/${v}`, label: t.nav[k] })),
   ];
   const nav = items.map((n) => `<li><a href="${u(n.href)}"${n.key === section ? ' aria-current="page"' : ''}><span class="ko">${e(n.label)}</span></a></li>`).join('');
@@ -1430,6 +1441,44 @@ function buildForeign() {
 </article>`;
         write(`${lang}/${p}index.html`, page({ title: `${x.title} — ${G.title}`, description: x.hook.slice(0, 160), pathName: `${lang}/${p}`, koPath: p, body, section: 'gojeon', ogType: 'article', image: x.image,
           jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, inLanguage: langInfoOf(lang).html, author: personLd, mainEntityOfPage: pageUrl, position: x.number, isPartOf: { '@type': 'CreativeWorkSeries', name: G.title, url: abs(`${lang}/gojeon/`) }, ...(x.image ? { image: abs(x.image) } : {}), translationOfWork: { '@type': 'Article', url: abs(p), inLanguage: 'ko-KR' } } }));
+        sm.push(`${lang}/${p}`);
+      });
+    }
+
+    // 현장 이야기
+    {
+      const F = FIELD_T[lang];
+      const fl = FIELD_TR.byLang[lang];
+      const fu = (p = '') => u(`${lang}/field/${p}`);
+      if (fl.length) {
+        write(`${lang}/field/index.html`, page({ title: F.title, description: F.subtitle, pathName: `${lang}/field/`, koPath: 'field/', section: 'field',
+          body: `${pageHead({ kicker: FIELD_INFO.en, title: e(F.title), lead: e(F.subtitle) })}<section class="section tight"><div class="wrap narrow"><ul class="saja-grid" role="list">${fl.map((x) => `<li class="reveal"><a class="saja-card gojeon-card" href="${fu(`${x.id}/`)}">
+  ${x.image ? `<img class="gojeon-card-img" src="${u(x.image)}" alt="" loading="lazy" decoding="async">` : ''}
+  <span class="saja-card-no">No. ${x.id}</span>
+  <h2 class="gojeon-card-title">${e(x.title)}</h2>
+  ${x.summary ? `<span class="field-card-sum">${e(x.summary)}</span>` : ''}
+</a></li>`).join('\n')}</ul></div></section>` }));
+        sm.push(`${lang}/field/`);
+      }
+      fl.forEach((x) => {
+        const p = `field/${x.id}/`;
+        const pageUrl = abs(`${lang}/${p}`);
+        const body = `<article class="saja-ep">
+  <header class="saja-ep-head"><div class="wrap narrow">
+    <p class="saja-ep-series"><a href="${fu()}">${e(F.title)}</a> <span>No. ${x.id}</span></p>
+    <h1 class="gojeon-title">${e(x.title)}</h1>
+  </div></header>
+  <div class="wrap narrow">
+    ${fieldMedia(x)}
+    <div class="prose gojeon-prose">${md(x.body)}</div>
+    <p class="translation-note">${e(t.originalNote)}</p>
+    ${ORNAMENT}
+    <div class="story-actions"><a class="btn btn-green" href="${u(`${lang}/stories/`)}">${e(t.nav.stories)} ${ICON.arrowR}</a><a class="btn btn-line" href="${u(p)}" hreflang="ko">${e(t.readOriginal)}</a></div>
+  </div>
+  <div class="wrap narrow back-wrap"><a class="btn btn-line" href="${fu()}">${ICON.arrowL} ${e(F.title)}</a></div>
+</article>`;
+        write(`${lang}/${p}index.html`, page({ title: `${x.title} — ${F.title}`, description: (x.summary || x.body.replace(/\s+/g, ' ')).slice(0, 160), pathName: `${lang}/${p}`, koPath: p, body, section: 'field', ogType: 'article', image: x.image,
+          jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, inLanguage: langInfoOf(lang).html, author: personLd, mainEntityOfPage: pageUrl, position: x.number, isPartOf: { '@type': 'CreativeWorkSeries', name: F.title, url: abs(`${lang}/field/`) }, ...(x.image ? { image: abs(x.image) } : {}), ...fieldVideoLd(x, langInfoOf(lang).html), translationOfWork: { '@type': 'Article', url: abs(p), inLanguage: 'ko-KR' } } }));
         sm.push(`${lang}/${p}`);
       });
     }
