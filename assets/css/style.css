@@ -910,6 +910,9 @@ html[lang="ja"] .motto p, html[lang="ja"] .motto-note, html[lang="ja"] .portrait
 .gojeon-card-img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 8px; }
 .gojeon-card-title { margin: 0; font-family: var(--f-serif); font-size: 1.2rem; font-weight: 700; line-height: 1.5; color: var(--green); word-break: keep-all; }
 .gojeon-title { margin: 18px 0 0; font-family: var(--f-serif); font-size: clamp(1.6rem, 6vw, 2.3rem); line-height: 1.45; color: var(--green); word-break: keep-all; text-wrap: balance; }
+/* 현장 이야기 영상 (세로) */
+.field-video { margin: 0 auto 32px; max-width: 380px; }
+.field-video video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 14px; background: #f4f7fc; }
 .gojeon-fig { margin: 0 auto 32px; max-width: 640px; }
 .gojeon-fig img { display: block; width: 100%; height: auto; }
 .gojeon-prose { word-break: keep-all; }
