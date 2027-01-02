@@ -69,7 +69,7 @@ console.log(`📖 고전이야기 원고 검사 완료: ${GOJEON.list.length}편
 
 /* ---------------- 번역 원고 읽기 (한국어가 기준) ---------------- */
 const KO_PAGES = {};
-for (const [key, file] of Object.entries({ about: 'about', daughter: 'daughter', books: 'books' })) {
+for (const [key, file] of Object.entries({ about: 'about', daughter: 'daughter', books: 'books', intro: 'intro' })) {
   const f = path.join(ROOT, 'content/pages', file + '.md');
   if (!fs.existsSync(f)) { KO_PAGES[key] = { title: '', subtitle: '', body: '' }; continue; }
   const { data, body } = parseFrontMatter(fs.readFileSync(f, 'utf8'));
@@ -445,6 +445,36 @@ write('.nojekyll', '');
 const sitemap = [];
 const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p), lastmod: lastmod || BUILD_DATE, priority });
 
+/* --- 여는 글(홈페이지 소개말) --- 원고: content/pages/intro.md · 번역: content/translations/<언어>/pages/intro.md */
+const INTRO = readPage('intro');
+const INTRO_IMG = { ko: 'images/intro/366-ko.jpg', mark: 'images/intro/366-mark.jpg' };
+const INTRO_ALT = '366개의 점이 둥글게 모인 그림. 내일은 기다리면 옵니다, 미래는 만들어야 옵니다. JAMES CHO';
+function introBand({ title, lines, href, image, alt = '', more }) {
+  if (!title) return '';
+  return `<section class="section intro-band" aria-labelledby="intro-h">
+  <div class="wrap intro-inner">
+    <a class="intro-img reveal" href="${u(href)}"${alt ? '' : ' tabindex="-1" aria-hidden="true"'}><img src="${u(image)}" alt="${e(alt)}" width="1080" height="1080" decoding="async"></a>
+    <div class="intro-copy reveal">
+      <p class="kicker">Welcome</p>
+      <h2 id="intro-h">${e(title)}</h2>
+      <p class="intro-lines">${lines}</p>
+      <a class="btn btn-green" href="${u(href)}">${e(more)} ${ICON.arrowR}</a>
+    </div>
+  </div>
+</section>`;
+}
+if (INTRO.title) {
+  const body = `${pageHead({ kicker: 'Welcome', title: e(INTRO.title), lead: brText(INTRO.subtitleRaw) })}
+<section class="section tight"><div class="wrap narrow">
+  <figure class="intro-fig"><img src="${u(INTRO_IMG.ko)}" alt="${e(INTRO_ALT)}" width="1080" height="1080" decoding="async"></figure>
+  <div class="prose signed">${mdPage(INTRO)}</div>
+  ${ORNAMENT}
+  <div class="center-actions"><a class="btn btn-green" href="${u('stories/')}">인생 이야기 읽기 ${ICON.arrowR}</a><a class="btn btn-line" href="${u('about/')}">작가 소개</a></div>
+</div></section>`;
+  write('intro/index.html', layout({ title: INTRO.title, description: INTRO.subtitle, pathName: 'intro/', body, ogType: 'article', image: INTRO_IMG.ko, jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: INTRO.title, inLanguage: 'ko-KR', author: personLd, mainEntityOfPage: abs('intro/'), image: abs(INTRO_IMG.ko) } }));
+  addSitemap('intro/', BUILD_DATE, '0.8');
+}
+
 /* --- 홈 --- */
 {
   const latest = [...stories].sort(byLatest).slice(0, 5);
@@ -468,6 +498,8 @@ const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p),
     </aside>
   </div>
 </section>
+
+${introBand({ title: INTRO.title, lines: '어제와 똑같은 하루를 열 번 살면,<br>열흘 뒤에 오는 것은 미래가 아니라<br>열 번째 어제입니다.', href: 'intro/', image: INTRO_IMG.ko, alt: INTRO_ALT, more: '소개말 읽기' })}
 
 <section class="section quick-find-band">
   <div class="wrap narrow">
@@ -1300,7 +1332,7 @@ function foreignChrome(lang, t, section) {
     { key: 'stories', href: `${lang}/stories/`, label: t.nav.stories },
     ...(GOJEON_TR.byLang[lang].length ? [{ key: 'gojeon', href: `${lang}/gojeon/`, label: GOJEON_T[lang].title }] : []),
     ...(FIELD_TR.byLang[lang].length ? [{ key: 'field', href: `${lang}/field/`, label: FIELD_T[lang].title }] : []),
-    ...Object.entries(T_PAGES).filter(([k]) => L.pages[k] && L.pages[k].visible).map(([k, v]) => ({ key: k, href: `${lang}/${v}`, label: t.nav[k] })),
+    ...Object.entries(T_PAGES).filter(([k]) => k !== 'intro' && L.pages[k] && L.pages[k].visible).map(([k, v]) => ({ key: k, href: `${lang}/${v}`, label: t.nav[k] })),
   ];
   const nav = items.map((n) => `<li><a href="${u(n.href)}"${n.key === section ? ' aria-current="page"' : ''}><span class="ko">${e(n.label)}</span></a></li>`).join('');
   const footer = `<div class="wrap footer-inner">
@@ -1359,6 +1391,7 @@ function buildForeign() {
     {
       const about = L.pages.about && L.pages.about.visible;
       const body = `${pageHead({ kicker: e(t.heroKicker), title: e(t.siteTitle), lead: e(t.intro) })}
+${L.pages.intro && L.pages.intro.visible ? introBand({ title: L.pages.intro.title, lines: e(L.pages.intro.subtitle), href: `${lang}/intro/`, image: INTRO_IMG.mark, more: t.readMore || '→' }) : ''}
 <section class="section"><div class="wrap">
   <div class="section-head"><p class="kicker">Latest</p><h2>${e(t.latest)}</h2><a class="more" href="${u(`${lang}/stories/`)}">${e(t.allStories)} ${ICON.arrowR}</a></div>
   ${listOrEmpty([...visible].reverse().slice(0, 5))}
@@ -1524,6 +1557,12 @@ function buildForeign() {
       } else if (key === 'daughter') {
         body = `${pageHead({ kicker: 'For My Daughter', title: e(tr.title), lead: e(tr.subtitle), cls: 'head-letter' })}
 <section class="section tight"><div class="wrap narrow"><article class="letter-paper reveal"><div class="prose letter-prose signed">${prose}</div></article>${note}</div></section>`;
+      } else if (key === 'intro') {
+        body = `${pageHead({ kicker: 'Welcome', title: e(tr.title), lead: e(tr.subtitle) })}
+<section class="section tight"><div class="wrap narrow">
+  <figure class="intro-fig"><img src="${u(INTRO_IMG.mark)}" alt="" width="1080" height="1080" decoding="async"></figure>
+  <div class="prose signed">${prose}</div>${note}
+</div></section>`;
       } else {
         body = `${pageHead({ kicker: 'Books', title: e(tr.title), lead: e(tr.subtitle) })}
 <section class="section tight"><div class="wrap narrow">
@@ -1531,7 +1570,7 @@ function buildForeign() {
   <div class="prose signed">${prose}</div>${note}
 </div></section>`;
       }
-      write(`${lang}/${koPath}index.html`, page({ title: tr.title, description: tr.subtitle || t.description, pathName: `${lang}/${koPath}`, koPath, body, section: key, image: key === 'about' && PHOTO ? PHOTO.og : '' }));
+      write(`${lang}/${koPath}index.html`, page({ title: tr.title, description: tr.subtitle || t.description, pathName: `${lang}/${koPath}`, koPath, body, section: key, image: key === 'about' && PHOTO ? PHOTO.og : key === 'intro' ? INTRO_IMG.mark : '' }));
       sm.push(`${lang}/${koPath}`);
     }
 
@@ -1564,7 +1603,7 @@ function buildTranslationAdmin() {
     const cnt = (s) => list.filter((x) => x.status === s && x.ko).length;
     const stale = [...list, ...Object.values(L.pages)].filter((x) => x.stale && x.status !== '초안').length;
     const untranslated = ko.filter((s) => !L.stories.has(s.number)).length;
-    const pg = Object.keys(T_PAGES).map((k) => `${{ about: '소개', daughter: '딸에게', books: '전자책' }[k]} ${L.pages[k] ? L.pages[k].status : '미번역'}`).join(' · ');
+    const pg = Object.keys(T_PAGES).map((k) => `${{ about: '소개', daughter: '딸에게', books: '전자책', intro: '여는 글' }[k]} ${L.pages[k] ? L.pages[k].status : '미번역'}`).join(' · ');
     return `<tr><th scope="row">${langInfoOf(c).ko} <small>${c}</small></th><td>${L.public ? '<strong>공개</strong>' : '준비 중'}</td><td>${UI[c] ? e(UI[c]['상태'] || '초안') : '없음'}</td><td>${cnt('공개')}</td><td>${cnt('검토완료')}</td><td>${cnt('초안')}</td><td>${untranslated}</td><td>${stale ? `<strong class="warn">${stale}</strong>` : 0}</td><td class="tr-pages">${pg}</td></tr>`;
   }).join('');
   const matrix = ko.length
@@ -1599,7 +1638,7 @@ ${ko.map((s) => `<tr><td>${s.id}</td><td class="tr-title">${e(s.title)}${s.sampl
   <div class="tr-tool" data-tr-tool>
     <div class="tr-pick">
       <label>언어 <select name="lang">${FOREIGN.map((c) => `<option value="${c}">${langInfoOf(c).ko} (${c})</option>`).join('')}</select></label>
-      <label>대상 <select name="target"><option value="">— 고르세요 —</option>${data.stories.map((s) => `<option value="s:${s.n}">${s.id}. ${e(s.title)}</option>`).join('')}<option value="p:about">페이지 · 작가 소개</option><option value="p:daughter">페이지 · 딸에게</option><option value="p:books">페이지 · 전자책</option></select></label>
+      <label>대상 <select name="target"><option value="">— 고르세요 —</option>${data.stories.map((s) => `<option value="s:${s.n}">${s.id}. ${e(s.title)}</option>`).join('')}<option value="p:about">페이지 · 작가 소개</option><option value="p:intro">페이지 · 여는 글(소개말)</option><option value="p:daughter">페이지 · 딸에게</option><option value="p:books">페이지 · 전자책</option></select></label>
     </div>
     <div class="tr-actions">
       <button type="button" class="btn btn-green" data-act="template">번역 양식 내려받기 (.md)</button>

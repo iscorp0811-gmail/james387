@@ -22,7 +22,7 @@ export const FOREIGN = LANGS.filter((l) => l.code !== 'ko').map((l) => l.code);
 export const langInfo = (code) => LANGS.find((l) => l.code === code);
 
 /** 번역이 가능한 고정 페이지 (한국어 주소와 같은 이름을 씁니다) */
-export const T_PAGES = { about: 'about/', daughter: 'for-my-daughter/', books: 'books/' };
+export const T_PAGES = { about: 'about/', daughter: 'for-my-daughter/', books: 'books/', intro: 'intro/' };
 
 export const T_STATUS = ['미번역', '초안', '검토완료', '공개'];
 

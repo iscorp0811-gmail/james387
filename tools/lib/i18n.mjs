@@ -100,7 +100,7 @@ export function loadTranslations(root, config, koStories, koPages) {
 
     if (r.kind === 'pages') {
       const key = String(r.page).trim().toLowerCase();
-      if (!T_PAGES[key]) { errors.push(`[${where}] 페이지 이름은 about / daughter / books 중 하나입니다. (지금: ${r.page})`); continue; }
+      if (!T_PAGES[key]) { errors.push(`[${where}] 페이지 이름은 about / daughter / books / intro 중 하나입니다. (지금: ${r.page})`); continue; }
       if (out[lang].pages[key]) { errors.push(`[${where}] ${lang} ${key} 페이지 번역이 두 번 있습니다: ${out[lang].pages[key].src}`); continue; }
       const ko = koPages[key] || {};
       t.page = key;
