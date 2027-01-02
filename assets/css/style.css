@@ -920,3 +920,15 @@ html[lang="ja"] .motto p, html[lang="ja"] .motto-note, html[lang="ja"] .portrait
 
 /* 작가 소개 아래 소통 안내 */
 .about-contact { margin-top: 48px; }
+
+/* 여는 글(홈페이지 소개말) */
+.intro-band { background: #fbf4f3; border-bottom: 1px solid var(--line-soft); }
+.intro-inner { display: grid; gap: 26px; justify-items: center; text-align: center; }
+.intro-img { display: block; width: min(100%, 340px); }
+.intro-img img, .intro-fig img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.intro-copy h2 { font-size: clamp(1.5rem, 4.4vw, 2.1rem); line-height: 1.45; color: #3b2158; word-break: keep-all; text-wrap: balance; }
+.intro-lines { margin: 14px 0 22px; font-size: 1.15rem; line-height: 1.8; word-break: keep-all; }
+.intro-fig { width: min(100%, 480px); margin: 0 auto 36px; }
+@media (min-width: 800px) {
+  .intro-inner { grid-template-columns: 340px 1fr; gap: 52px; align-items: center; justify-items: start; text-align: left; }
+}
