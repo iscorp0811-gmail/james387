@@ -1,5 +1,5 @@
 /*
- * JAMES 387 — 원고 규칙 (주제 목록, 항목 이름, 날짜·예/아니오 해석)
+ * JAMES 366 — 원고 규칙 (주제 목록, 항목 이름, 날짜·예/아니오 해석)
  * 빌드 도구(Node)와 운영자 도구(브라우저)가 함께 사용합니다.
  */
 export const TOPICS = [
@@ -113,7 +113,7 @@ ${String(d.body ?? '').replace(/\r\n?/g, '\n').trim()}
 }
 
 /** 원고 한 편을 검사합니다. 오류(errors)는 등록 불가, 주의(warnings)는 등록 가능. */
-export function checkStory(r, goal = 387) {
+export function checkStory(r, goal = 366) {
   const errors = [];
   const warnings = [];
   const number = parseInt(String(r.number ?? '').replace(/[^\d]/g, ''), 10);

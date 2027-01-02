@@ -1,4 +1,4 @@
-/* JAMES 387 — 새 이야기 쓰기 도우미
+/* JAMES 366 — 새 이야기 쓰기 도우미
  * 입력한 내용으로 원고 파일(.md)을 만들어 줍니다.
  * 모든 내용은 이 기기의 브라우저에만 임시 저장되며 서버로 전송되지 않습니다. */
 import { renderMarkdown } from './markdown.js';
@@ -55,7 +55,7 @@ ${d.본문}
 
   function validate(d) {
     const n = Number(d.번호);
-    if (!Number.isInteger(n) || n < 1 || n > 387) return '이야기 번호를 1부터 387 사이로 적어 주세요.';
+    if (!Number.isInteger(n) || n < 1 || n > 366) return '이야기 번호를 1부터 366 사이로 적어 주세요.';
     if (!d.제목) return '제목을 적어 주세요.';
     if (!d.작성일) return '작성일을 골라 주세요.';
     if (!d.주제.length) return '주제를 하나 이상 골라 주세요.';

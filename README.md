@@ -1,11 +1,11 @@
 # james387
-JAMES의 인생 이야기 387 공식 홈페이지
+JAMES의 인생 이야기 366 공식 홈페이지
 
-> **JAMES 387** — *387 Stories, One Life* · 387개의 이야기, 하나의 인생
+> **JAMES 366** — *366 Stories, One Life* · 366개의 이야기, 하나의 인생
 > 운영자: JAMES CHO · 스레드 [@seongoh.cho](https://www.threads.com/@seongoh.cho)
 > 주소: https://iscorp0811-gmail.github.io/james387/
 
-스레드에서 연재하는 인생 이야기를 번호(001~387)를 붙여 영구 보관하고,
+스레드에서 연재하는 인생 이야기를 번호(001~366)를 붙여 영구 보관하고,
 누구나 쉽게 찾아 읽고 나눌 수 있게 만든 **무료 정적 홈페이지**입니다.
 (GitHub Pages · 서버/DB/유료 API 없음 · 월 운영비 0원)
 
@@ -34,7 +34,7 @@ tools/            ← 홈페이지 생성기·검사 도구 (외부 라이브러
 | 메뉴 | 주소 |
 | --- | --- |
 | HOME 홈 | `/james387/` |
-| STORIES 인생 이야기 387 | `/james387/stories/` · 개별 글 `/james387/stories/001/` |
+| STORIES 인생 이야기 366 | `/james387/stories/` · 개별 글 `/james387/stories/001/` |
 | TOPICS 주제별 이야기 | `/james387/topics/` · `/james387/topics/family/` 등 8개 |
 | 도명도사의 사자풀이 | `/james387/saja/` · 상황별 `/james387/saja/work/` 등 6칸 · 개별 편 `/james387/saja/001/` (원고: `content/saja/`) |
 | 현장 이야기 | `/james387/field/` · 개별 편 `/james387/field/001/` (원고: `content/field/`) |

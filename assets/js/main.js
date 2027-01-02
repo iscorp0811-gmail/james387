@@ -1,4 +1,4 @@
-/* JAMES 387 — 공통 동작 (메뉴, 읽기 설정, 공유, 등장 효과) */
+/* JAMES 366 — 공통 동작 (메뉴, 읽기 설정, 공유, 등장 효과) */
 (function () {
   'use strict';
   var doc = document.documentElement;

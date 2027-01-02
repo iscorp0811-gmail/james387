@@ -1,5 +1,5 @@
 /* =========================================================
-   JAMES 387 — 387 Stories, One Life
+   JAMES 366 — 366 Stories, One Life
    인문학 잡지와 에세이 도서의 지면을 닮은 스타일
    색: 아이보리 · 짙은 녹색 · 네이비 · 은은한 골드
    ========================================================= */
@@ -226,7 +226,7 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 .progress-layout { display: grid; gap: 32px; }
 @media (min-width: 960px) { .progress-layout { grid-template-columns: 1fr 1.6fr; gap: 56px; align-items: start; } }
 
-/* 387칸 원고지 */
+/* 366칸 원고지 */
 .manuscript {
   display: grid; grid-template-columns: repeat(18, 1fr); gap: 0;
   border: 1px solid var(--gold-soft); background: var(--paper);
@@ -555,7 +555,7 @@ code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8
 .progress-strip.on-dark .ps-note { color: rgba(245, 239, 227, .8); }
 .section .progress-strip:not(.on-dark) { padding: 14px 18px; background: var(--paper); border: 1px solid var(--line); margin-bottom: 22px; }
 @media (max-width: 899px) { .hero .ps-note { display: none; } }  /* 모바일 첫 화면은 숫자만, 문구는 아래 원고지 영역에 */
-@media (max-width: 899px) {  /* 글자를 크게 봐도 제목·387·진행률 칸이 금빛 테두리를 넘지 않게 화면 폭에 맞춥니다 */
+@media (max-width: 899px) {  /* 글자를 크게 봐도 제목·366·진행률 칸이 금빛 테두리를 넘지 않게 화면 폭에 맞춥니다 */
   .hero-inner { grid-template-columns: minmax(0, 1fr); }
   .hero-ko { font-size: min(8.2vw, 2.2rem); white-space: nowrap; }
   .hero-num { font-size: min(19vw, 5rem); }

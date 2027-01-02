@@ -4,7 +4,7 @@
 제목: "Về James"
 부제: "Người gặp gỡ con người, học từ cuộc đời và để lại những câu chuyện."
 상태: 공개
-원문해시: 8bf099eb10fd
+원문해시: 4d06842b89f0
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -42,7 +42,7 @@ Người không cần phô bày bản thân mà vẫn để lại hương thơm 
 
 Tôi cũng muốn sống như một người như thế. Và tôi mong hương thơm ấy cũng nhẹ nhàng đến với bạn qua những gì tôi viết.
 
-## Vì sao tôi viết 387 câu chuyện
+## Vì sao tôi viết 366 câu chuyện
 
 Khi có tuổi, có những điều ta dần dần hiểu ra. Những điều thời trẻ ta chưa kịp thấy, sự quý giá của những gì ta từng xem là hiển nhiên, và những khoảnh khắc in sâu hơn vì không thể quay lại.
 
@@ -50,7 +50,7 @@ Tôi không muốn để những câu chuyện ấy cứ thế trôi đi.
 
 Tôi muốn để lại cho gia đình mà tôi yêu thương, cho những người còn cả một chặng đường đời phía trước, và cho ai đó đang đi trên con đường giống tôi.
 
-*JAMES 387 — Những câu chuyện cuộc đời* đã bắt đầu như thế.
+*JAMES 366 — Những câu chuyện cuộc đời* đã bắt đầu như thế.
 
 ## Vì sao tôi lập thư phòng nhỏ này
 

@@ -4,7 +4,7 @@
 제목: "Tentang James"
 부제: "Seseorang yang bertemu banyak orang, belajar dari hidup, dan meninggalkan cerita."
 상태: 공개
-원문해시: 8bf099eb10fd
+원문해시: 4d06842b89f0
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -42,7 +42,7 @@ Orang yang tidak menonjolkan diri, tetapi meninggalkan harum yang baik bagi oran
 
 Saya pun ingin hidup sebagai orang seperti itu. Dan saya berharap harum itu juga terasa lembut dalam tulisan yang saya tinggalkan.
 
-## Mengapa saya menulis 387 cerita
+## Mengapa saya menulis 366 cerita
 
 Seiring bertambahnya usia, ada hal-hal yang perlahan kita pahami. Hal yang tidak sempat kita lihat saat muda, berharganya hal yang dulu kita anggap biasa, dan saat-saat hidup yang membekas semakin dalam karena tidak bisa kita ulangi.
 
@@ -50,7 +50,7 @@ Saya tidak ingin membiarkan cerita-cerita itu berlalu begitu saja.
 
 Saya ingin meninggalkannya untuk keluarga yang saya cintai, untuk mereka yang masih akan menjalani hidup, dan untuk siapa pun yang berjalan di jalan yang mirip dengan jalan saya.
 
-Begitulah *Kisah Hidup JAMES 387* dimulai.
+Begitulah *Kisah Hidup JAMES 366* dimulai.
 
 ## Mengapa saya membuat perpustakaan kecil ini
 

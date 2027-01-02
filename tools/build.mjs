@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// JAMES 387 — 홈페이지 생성기
+// JAMES 366 — 홈페이지 생성기
 // 사용법: node tools/build.mjs            → _site 폴더에 홈페이지 전체를 만듭니다.
 //        node tools/build.mjs --check    → 원고 검사만 합니다.
 import fs from 'node:fs';
@@ -274,8 +274,8 @@ ${analyticsTags()}
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="${u(isKo ? '' : `${lang}/`)}" aria-label="${e(siteName)}">
-      <span class="brand-mark">J<span>387</span></span>
-      <span class="brand-text"><strong>JAMES 387</strong><small>${e(T.brandSub)}</small></span>
+      <span class="brand-mark">J<span>366</span></span>
+      <span class="brand-text"><strong>JAMES 366</strong><small>${e(T.brandSub)}</small></span>
     </a>
     <div class="header-tools">
     ${langSwitch(lang, kp, t)}
@@ -292,7 +292,7 @@ ${body}
 <footer class="site-footer">
   ${footer || `<div class="wrap footer-inner">
     <div class="footer-brand">
-      <p class="footer-title">JAMES의 인생 이야기 <em>387</em></p>
+      <p class="footer-title">JAMES의 인생 이야기 <em>366</em></p>
       <p class="footer-slogan"><span>${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
       ${config.brandMessage ? `<p class="footer-message">${brText(CFG_BR.brandMessage)}</p>` : ''}
     </div>
@@ -349,7 +349,11 @@ function manuscriptGrid() {
       cells.push(`<a class="cell on" href="${storyUrl(s)}" title="${pad3(i)}. ${e(s.title)}" aria-label="${i}번 이야기: ${e(s.title)}"></a>`);
     } else cells.push(`<span class="cell" title="${pad3(i)}"></span>`);
   }
-  return `<div class="manuscript" role="img" aria-label="387칸 원고지 중 ${real.length}칸이 채워졌습니다">${cells.join('')}</div>`;
+  // 목표 편수보다 큰 번호로 이미 공개한 글(386번)도 빠지지 않게 끝에 이어 붙입니다.
+  for (const s of real.filter((x) => x.number > config.goal).sort((a, b) => a.number - b.number)) {
+    cells.push(`<a class="cell on" href="${storyUrl(s)}" title="${pad3(s.number)}. ${e(s.title)}" aria-label="${s.number}번 이야기: ${e(s.title)}"></a>`);
+  }
+  return `<div class="manuscript" role="img" aria-label="366칸 원고지 중 ${real.length}칸이 채워졌습니다">${cells.join('')}</div>`;
 }
 
 const PROGRESS_LABEL = '홈페이지 등록 진행률';
@@ -456,7 +460,7 @@ const addSitemap = (p, lastmod, priority = '0.6') => sitemap.push({ loc: abs(p),
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <p class="hero-kicker reveal">${e(config.author)} · Essays on Life</p>
-      <h1 class="hero-title reveal"><span class="hero-ko">JAMES의 <br>인생 이야기</span> <span class="hero-num">387</span></h1>
+      <h1 class="hero-title reveal"><span class="hero-ko">JAMES의 <br>인생 이야기</span> <span class="hero-num">366</span></h1>
       <p class="hero-slogan reveal"><span lang="en">${e(config.sloganEn)}</span><span>${e(config.sloganKo)}</span></p>
       <div class="hero-actions reveal">
         <a class="btn btn-gold" href="${u('stories/')}">이야기 읽기</a>
@@ -538,11 +542,11 @@ ${featured.length ? `<section class="section featured-band">
 
 <section class="section books-band">
   <div class="wrap books-inner reveal">
-    <div class="mini-book" aria-hidden="true"><span>JAMES 387</span><b>JAMES의<br>인생 이야기</b></div>
+    <div class="mini-book" aria-hidden="true"><span>JAMES 366</span><b>JAMES의<br>인생 이야기</b></div>
     <div class="books-copy">
       <p class="kicker">Books</p>
-      <h2>387개의 이야기, 마침내 한 권의 책으로</h2>
-      <p>387편의 이야기가 차곡차곡 쌓이면 주제별로 정리하고 다시 다듬어 전자책으로 출간할 계획입니다. <span class="book-status"><span class="dot"></span> 현재 출간 준비 중</span></p>
+      <h2>366개의 이야기, 마침내 한 권의 책으로</h2>
+      <p>366편의 이야기가 차곡차곡 쌓이면 주제별로 정리하고 다시 다듬어 전자책으로 출간할 계획입니다. <span class="book-status"><span class="dot"></span> 현재 출간 준비 중</span></p>
     </div>
     <a class="btn btn-line" href="${u('books/')}">전자책 안내 ${ICON.arrowR}</a>
   </div>
@@ -574,11 +578,11 @@ ${featured.length ? `<section class="section featured-band">
 
 /* --- 이야기 목록 --- */
 {
-  const body = `${pageHead({ kicker: 'Stories', title: '인생 이야기 387', lead: `001번부터 387번까지, 한 사람의 인생이 한 편씩 쌓여 갑니다. 지금까지 홈페이지에 등록된 이야기는 <strong>${fmtNum(real.length)}편</strong>입니다.` })}
+  const body = `${pageHead({ kicker: 'Stories', title: '인생 이야기 366', lead: `001번부터 366번까지, 한 사람의 인생이 한 편씩 쌓여 갑니다. 지금까지 홈페이지에 등록된 이야기는 <strong>${fmtNum(real.length)}편</strong>입니다.` })}
 <section class="section tight">
   <div class="wrap narrow">
     ${progressStrip()}
-    <details class="manuscript-details"><summary>387칸 원고지로 진행 상황 보기</summary><div class="manuscript-wrap">${manuscriptGrid()}<p class="manuscript-caption">한 칸이 한 편의 이야기입니다. 채워진 칸을 누르면 그 이야기로 이동합니다.</p></div></details>
+    <details class="manuscript-details"><summary>366칸 원고지로 진행 상황 보기</summary><div class="manuscript-wrap">${manuscriptGrid()}<p class="manuscript-caption">한 칸이 한 편의 이야기입니다. 채워진 칸을 누르면 그 이야기로 이동합니다.</p></div></details>
     ${stories.length ? `<form class="finder" role="search" action="${u('stories/')}" method="get" data-finder>
       <label class="search-box"><span class="sr-only">제목 또는 본문 검색</span>${ICON.search}<input type="search" name="q" placeholder="제목·본문 검색 (예: 아버지)" autocomplete="off" enterkeyhint="search"></label>
       <div class="filter-row">
@@ -601,7 +605,7 @@ ${featured.length ? `<section class="section featured-band">
     <div class="more-wrap"><button type="button" class="btn btn-line" data-more hidden>더 보기</button></div>
   </div>
 </section>`;
-  write('stories/index.html', layout({ title: '인생 이야기 387', description: `JAMES의 인생 이야기 전체 목록입니다. 현재 ${real.length}편이 등록되어 있으며 제목·본문 검색과 주제별 보기를 지원합니다.`, pathName: 'stories/', body, section: 'stories', scripts: ['assets/js/stories.js'] }));
+  write('stories/index.html', layout({ title: '인생 이야기 366', description: `JAMES의 인생 이야기 전체 목록입니다. 현재 ${real.length}편이 등록되어 있으며 제목·본문 검색과 주제별 보기를 지원합니다.`, pathName: 'stories/', body, section: 'stories', scripts: ['assets/js/stories.js'] }));
   addSitemap('stories/', BUILD_DATE, '0.9');
 }
 
@@ -684,7 +688,7 @@ stories.forEach((s, i) => {
 
 /* --- 주제 --- */
 {
-  const body = `${pageHead({ kicker: 'Topics', title: '주제별 이야기', lead: '여덟 갈래의 길로 387편의 이야기를 나누었습니다. 마음이 가는 주제부터 천천히 읽어 보세요.' })}
+  const body = `${pageHead({ kicker: 'Topics', title: '주제별 이야기', lead: '여덟 갈래의 길로 366편의 이야기를 나누었습니다. 마음이 가는 주제부터 천천히 읽어 보세요.' })}
 <section class="section tight"><div class="wrap">
   <ul class="topic-index" role="list">
   ${TOPICS.map((t, i) => {
@@ -1016,16 +1020,16 @@ if (FIELD.list.length) {
 {
   const p = readPage('books');
   const books = readBooks();
-  const cover = (title, sub) => `<div class="book-cover"><span class="bc-brand">JAMES 387</span><span class="bc-line"></span><span class="bc-title">${title}</span><span class="bc-slogan">${sub}</span></div>`;
+  const cover = (title, sub) => `<div class="book-cover"><span class="bc-brand">JAMES 366</span><span class="bc-line"></span><span class="bc-title">${title}</span><span class="bc-slogan">${sub}</span></div>`;
   const shelf = books.length
     ? books.map((b) => `<div class="book reveal">
       ${b.cover ? `<img class="book-img" src="${e(resolveAsset(b.cover))}" alt="${e(b.title)} 표지" loading="lazy" decoding="async">` : cover(e(b.title), e(b.subtitle || config.sloganEn))}
       <p class="book-status"><span class="dot"></span> ${e(b.status)}</p>
       ${b.link ? `<a class="btn btn-green" href="${e(b.link)}" target="_blank" rel="noopener">판매처에서 보기 ${ICON.ext}</a>` : ''}
     </div>`).join('')
-    : `<div class="book reveal" aria-label="전자책 출간 준비 중">${cover('JAMES의<br>인생 이야기', '387 Stories, One Life')}<p class="book-status"><span class="dot"></span> 출간 준비 중</p></div>`;
+    : `<div class="book reveal" aria-label="전자책 출간 준비 중">${cover('JAMES의<br>인생 이야기', '366 Stories, One Life')}<p class="book-status"><span class="dot"></span> 출간 준비 중</p></div>`;
   const plans = [
-    ['전자책 「JAMES의 인생 이야기」', '387편을 주제별로 다시 다듬어 엮는 첫 책'],
+    ['전자책 「JAMES의 인생 이야기」', '366편을 주제별로 다시 다듬어 엮는 첫 책'],
     ['주제별 에세이 모음집', '가족과 사랑, 삶의 지혜 등 주제 하나를 깊이 담은 작은 책'],
     ['다국어 전자책', '검토를 마친 번역으로 만드는 영어·일본어·베트남어 등 외국어판'],
     ['감성 문장 카드', '오래 남는 한 문장을 골라 엮는 카드 모음'],
@@ -1041,7 +1045,7 @@ if (FIELD.list.length) {
   <div class="prose signed">${mdPage(p)}</div>
   <div class="center-actions"><a class="btn btn-green" href="${e(config.threadsUrl)}" target="_blank" rel="noopener">${ICON.threads} 출간 소식은 스레드에서</a></div>
 </div></section>`;
-  write('books/index.html', layout({ title: p.title || '전자책', description: `${p.subtitle || 'JAMES의 인생 이야기 387 전자책 출간 준비 공간입니다.'} 현재 출간 준비 중입니다.`, pathName: 'books/', body, section: 'books' }));
+  write('books/index.html', layout({ title: p.title || '전자책', description: `${p.subtitle || 'JAMES의 인생 이야기 366 전자책 출간 준비 공간입니다.'} 현재 출간 준비 중입니다.`, pathName: 'books/', body, section: 'books' }));
   addSitemap('books/', BUILD_DATE, '0.5');
 }
 
@@ -1502,7 +1506,7 @@ function buildForeign() {
       } else {
         body = `${pageHead({ kicker: 'Books', title: e(tr.title), lead: e(tr.subtitle) })}
 <section class="section tight"><div class="wrap narrow">
-  <div class="book-shelf"><div class="book reveal"><div class="book-cover"><span class="bc-brand">JAMES 387</span><span class="bc-line"></span><span class="bc-title">${e(t.siteTitle)}</span><span class="bc-slogan">${e(config.sloganEn)}</span></div></div></div>
+  <div class="book-shelf"><div class="book reveal"><div class="book-cover"><span class="bc-brand">JAMES 366</span><span class="bc-line"></span><span class="bc-title">${e(t.siteTitle)}</span><span class="bc-slogan">${e(config.sloganEn)}</span></div></div></div>
   <div class="prose signed">${prose}</div>${note}
 </div></section>`;
       }

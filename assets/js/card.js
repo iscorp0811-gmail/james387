@@ -1,4 +1,4 @@
-/* JAMES 387 — 문장 카드 만들기 (V4.1)
+/* JAMES 366 — 문장 카드 만들기 (V4.1)
  * 이야기 속 한 문장을 1080×1350 그림(PNG)으로 만들어 저장·공유합니다.
  * 모든 작업은 방문자 기기 안에서만 이루어지며 어디에도 전송되지 않습니다. */
 (function () {
@@ -66,7 +66,7 @@
     // 위: 브랜드
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = C.gold; ctx.font = '600 38px ' + LATIN;
-    ctx.fillText('JAMES 387  ·  No.' + no, W / 2, 190);
+    ctx.fillText('JAMES 366  ·  No.' + no, W / 2, 190);
     ctx.fillStyle = C.goldSoft; ctx.fillRect(W / 2 - 40, 220, 80, 2);
     // 가운데: 문장 (길이에 따라 글자 크기 조절)
     var size = text.length > 90 ? 50 : text.length > 50 ? 58 : 66;
@@ -93,7 +93,7 @@
     ctx.fillText(site, W / 2, H - 150);
   }
 
-  function fileName() { return 'JAMES387-' + no + '-문장카드.png'; }
+  function fileName() { return 'JAMES366-' + no + '-문장카드.png'; }
   function toBlob() { return new Promise(function (res) { cv.toBlob(res, 'image/png'); }); }
 
   var fontsReady = (document.fonts && document.fonts.load)

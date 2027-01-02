@@ -1,4 +1,4 @@
-/* JAMES 387 — 이야기 목록: 검색 · 주제 · 정렬 · 더 보기 */
+/* JAMES 366 — 이야기 목록: 검색 · 주제 · 정렬 · 더 보기 */
 (function () {
   'use strict';
   var form = document.querySelector('[data-finder]');

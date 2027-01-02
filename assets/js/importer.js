@@ -1,4 +1,4 @@
-/* JAMES 387 — 일괄 등록 검사 도구
+/* JAMES 366 — 일괄 등록 검사 도구
  * CSV(엑셀·구글 시트) 또는 원고 파일(.md) 여러 개를 골라 미리 검사하고,
  * GitHub 에 올릴 파일을 만들어 줍니다. 모든 처리는 이 기기 안에서만 이루어지며
  * 어디에도 전송·저장되지 않습니다. 이 도구는 GitHub 에 직접 쓰는 권한이 없습니다. */
@@ -8,7 +8,7 @@ import { mapKeys, parseFrontMatter, checkStory, storyToMarkdown, pad3, auditBatc
 const root = document.querySelector('[data-importer]');
 if (root) {
   const gh = JSON.parse(root.dataset.github || '{}');
-  const goal = Number(root.dataset.goal) || 387;
+  const goal = Number(root.dataset.goal) || 366;
   const used = new Set((root.dataset.used || '').split(',').filter(Boolean).map(Number));
   const fileInput = root.querySelector('input[type="file"]');
   const paste = root.querySelector('textarea');

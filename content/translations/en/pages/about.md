@@ -4,7 +4,7 @@
 제목: "About James"
 부제: "Someone who meets people, learns from life, and leaves stories behind."
 상태: 공개
-원문해시: 8bf099eb10fd
+원문해시: 4d06842b89f0
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -42,7 +42,7 @@ Someone who, without standing out, leaves a good fragrance with the people nearb
 
 I want to live as that kind of person. And I hope a little of that fragrance reaches you through the writing I leave here.
 
-## Why I am writing 387 stories
+## Why I am writing 366 stories
 
 As we grow older, there are things we slowly come to understand. Things we failed to see when we were young, the value of what we took for granted, and moments that stay with us all the more deeply because we can never go back to them.
 
@@ -50,7 +50,7 @@ I did not want to let those stories simply drift away.
 
 I wanted to leave them for the family I love, for those who still have their lives ahead of them, and for anyone walking a road like mine.
 
-That is how *JAMES's Life Stories 387* began.
+That is how *JAMES's Life Stories 366* began.
 
 ## Why I made this small library
 

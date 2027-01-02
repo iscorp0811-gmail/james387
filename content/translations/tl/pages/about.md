@@ -4,7 +4,7 @@
 제목: "Tungkol kay James"
 부제: "Isang taong nakikipagkilala sa kapwa, natututo sa buhay, at nag-iiwan ng mga kuwento."
 상태: 공개
-원문해시: 8bf099eb10fd
+원문해시: 4d06842b89f0
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -42,7 +42,7 @@ Isang taong hindi nagpapapansin, ngunit nag-iiwan ng magandang bango sa mga taon
 
 Ganoon din ang gusto kong maging. At sana, maramdaman din nang banayad ang bangong iyon sa mga isinusulat ko.
 
-## Bakit ako sumusulat ng 387 kuwento
+## Bakit ako sumusulat ng 366 kuwento
 
 Habang tumatanda tayo, may mga bagay na unti-unti nating nauunawaan. Ang mga hindi natin nakita noong mas bata pa tayo, ang halaga ng mga inakala nating karaniwan lang, at ang mga sandaling mas malalim ang naiiwan dahil hindi na natin mababalikan.
 
@@ -50,7 +50,7 @@ Ayaw kong basta na lang lumipas ang mga kuwentong iyon.
 
 Gusto kong iwan ang mga ito sa mahal kong pamilya, sa mga taong mahaba pa ang tatahaking landas sa buhay, at sa sinumang naglalakad sa daang katulad ng sa akin.
 
-Doon nagsimula ang *Mga Kuwento ng Buhay ni JAMES 387*.
+Doon nagsimula ang *Mga Kuwento ng Buhay ni JAMES 366*.
 
 ## Bakit ko ginawa ang munting silid-aklatang ito
 

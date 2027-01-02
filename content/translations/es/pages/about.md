@@ -4,7 +4,7 @@
 제목: "Sobre James"
 부제: "Alguien que conoce a las personas, aprende de la vida y deja historias."
 상태: 공개
-원문해시: 8bf099eb10fd
+원문해시: 4d06842b89f0
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -42,7 +42,7 @@ Una persona que, sin hacerse notar, deja una buena fragancia en quienes tiene ce
 
 Yo también quiero vivir así. Y ojalá esa fragancia llegue, suavemente, a través de lo que escribo.
 
-## Por qué escribo 387 historias
+## Por qué escribo 366 historias
 
 Con los años hay cosas que vamos comprendiendo poco a poco. Lo que no supimos ver de jóvenes, el valor de lo que dábamos por hecho y esos momentos de la vida que quedan más hondos porque no podemos volver a ellos.
 
@@ -50,7 +50,7 @@ No quería dejar que esas historias se perdieran sin más.
 
 Quería dejárselas a la familia que amo, a quienes tienen la vida por delante y a cualquiera que recorra un camino parecido al mío.
 
-Así comenzó *Historias de vida de JAMES 387*.
+Así comenzó *Historias de vida de JAMES 366*.
 
 ## Por qué hice esta pequeña biblioteca
 
