@@ -349,10 +349,6 @@ function manuscriptGrid() {
       cells.push(`<a class="cell on" href="${storyUrl(s)}" title="${pad3(i)}. ${e(s.title)}" aria-label="${i}번 이야기: ${e(s.title)}"></a>`);
     } else cells.push(`<span class="cell" title="${pad3(i)}"></span>`);
   }
-  // 목표 편수보다 큰 번호로 이미 공개한 글(386번)도 빠지지 않게 끝에 이어 붙입니다.
-  for (const s of real.filter((x) => x.number > config.goal).sort((a, b) => a.number - b.number)) {
-    cells.push(`<a class="cell on" href="${storyUrl(s)}" title="${pad3(s.number)}. ${e(s.title)}" aria-label="${s.number}번 이야기: ${e(s.title)}"></a>`);
-  }
   return `<div class="manuscript" role="img" aria-label="366칸 원고지 중 ${real.length}칸이 채워졌습니다">${cells.join('')}</div>`;
 }
 
@@ -1254,6 +1250,31 @@ write('site.webmanifest', JSON.stringify({
   icons: [{ src: u('assets/img/apple-touch-icon.png'), sizes: '180x180', type: 'image/png' }, { src: u('assets/img/icon-512.png'), sizes: '512x512', type: 'image/png' }],
 }, null, 2));
 
+// 번호가 바뀐 이야기: 예전 주소로 들어와도 새 주소로 바로 이어 줍니다. (site.config.json 의 movedStories)
+for (const [from, to] of Object.entries(config.movedStories || {})) {
+  const s = real.find((x) => x.number === Number(to));
+  if (!s) throw new Error(`movedStories: 옮긴 이야기 ${to}번을 찾을 수 없습니다.`);
+  if (realNumbers.has(Number(from))) throw new Error(`movedStories: 예전 번호 ${from}번을 다른 이야기가 쓰고 있습니다.`);
+  const moved = (lang, title, desc, homeTitle) => {
+    const pre = lang === 'ko' ? '' : `${lang}/`;
+    const to2 = abs(`${pre}stories/${s.id}/`);
+    const img = s.image ? (/^https?:/i.test(s.image) ? s.image : ORIGIN + resolveAsset(s.image)) : abs('assets/img/og-image.png');
+    write(`${pre}stories/${pad3(Number(from))}/index.html`, `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${s.id}. ${e(title)} | ${e(homeTitle)}</title>
+<link rel="canonical" href="${e(to2)}">
+<meta http-equiv="refresh" content="0; url=${e(to2)}">
+<meta name="description" content="${e(desc)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${s.id}. ${e(title)}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${e(to2)}"><meta property="og:image" content="${e(img)}">
+</head><body><p><a href="${e(to2)}">${s.id}. ${e(title)} →</a></p></body></html>
+`);
+  };
+  moved('ko', s.title, s.excerpt, config.title);
+  for (const lang of LIVE) {
+    const tr = TR.byLang[lang].stories.get(s.number);
+    if (tr && tr.visible) moved(lang, tr.title, tr.summary || '', UI[lang].siteTitle);
+  }
+}
 console.log(`🏠 홈페이지 생성 완료 → _site/ (이야기 페이지 ${stories.length}개, 사이트맵 주소 ${sitemap.length}개)`);
 
 /* ================================================================

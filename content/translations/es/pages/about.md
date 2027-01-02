@@ -4,7 +4,7 @@
 제목: "Sobre James"
 부제: "Alguien que conoce a las personas, aprende de la vida y deja historias."
 상태: 공개
-원문해시: 4d06842b89f0
+원문해시: 9a6526086fa2
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -51,6 +51,8 @@ No quería dejar que esas historias se perdieran sin más.
 Quería dejárselas a la familia que amo, a quienes tienen la vida por delante y a cualquiera que recorra un camino parecido al mío.
 
 Así comenzó *Historias de vida de JAMES 366*.
+
+El número 366 son los 365 días del año más uno. Expresa mi deseo de vivir con más empeño, como si me hubieran dado un día más.
 
 ## Por qué hice esta pequeña biblioteca
 

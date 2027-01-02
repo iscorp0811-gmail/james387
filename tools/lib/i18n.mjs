@@ -109,7 +109,7 @@ export function loadTranslations(root, config, koStories, koPages) {
       out[lang].pages[key] = t;
     } else {
       const num = parseInt(String(r.number ?? '').replace(/[^\d]/g, ''), 10);
-      if (!Number.isInteger(num) || num < 1 || num > (config.maxNumber || config.goal)) { errors.push(`[${where}] '번호'가 없거나 1~${config.maxNumber || config.goal} 범위를 벗어났습니다.`); continue; }
+      if (!Number.isInteger(num) || num < 1 || num > config.goal) { errors.push(`[${where}] '번호'가 없거나 1~${config.goal} 범위를 벗어났습니다.`); continue; }
       if (out[lang].stories.has(num)) { errors.push(`[${where}] ${lang} ${num}번 번역이 두 번 있습니다: ${out[lang].stories.get(num).src}`); continue; }
       const ko = koByNum.get(num);
       t.number = num;

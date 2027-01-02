@@ -4,7 +4,7 @@
 제목: "Tentang James"
 부제: "Seseorang yang bertemu banyak orang, belajar dari hidup, dan meninggalkan cerita."
 상태: 공개
-원문해시: 4d06842b89f0
+원문해시: 9a6526086fa2
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -51,6 +51,8 @@ Saya tidak ingin membiarkan cerita-cerita itu berlalu begitu saja.
 Saya ingin meninggalkannya untuk keluarga yang saya cintai, untuk mereka yang masih akan menjalani hidup, dan untuk siapa pun yang berjalan di jalan yang mirip dengan jalan saya.
 
 Begitulah *Kisah Hidup JAMES 366* dimulai.
+
+Angka 366 adalah 365 hari dalam setahun ditambah satu hari lagi. Di dalamnya ada keinginan saya untuk hidup lebih sungguh-sungguh, seolah mendapat satu hari tambahan.
 
 ## Mengapa saya membuat perpustakaan kecil ini
 

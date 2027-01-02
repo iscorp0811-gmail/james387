@@ -4,7 +4,7 @@
 제목: "About James"
 부제: "Someone who meets people, learns from life, and leaves stories behind."
 상태: 공개
-원문해시: 4d06842b89f0
+원문해시: 9a6526086fa2
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -51,6 +51,8 @@ I did not want to let those stories simply drift away.
 I wanted to leave them for the family I love, for those who still have their lives ahead of them, and for anyone walking a road like mine.
 
 That is how *JAMES's Life Stories 366* began.
+
+The number 366 is the 365 days of a year plus one more. It carries my wish to live more earnestly, as if I had been given one extra day.
 
 ## Why I made this small library
 

@@ -19,7 +19,9 @@
   "description": "살아보니 알게 된 것들, 살아갈 이들에게 남기고 싶은 것들. JAMES CHO가 스레드에 연재하는 인생 에세이 366편을 한곳에 모아 보관하는 공식 홈페이지입니다.",
   "author": "JAMES CHO",
   "goal": 366,
-  "maxNumber": 387,
+  "movedStories": {
+    "386": 365
+  },
   "siteUrl": "https://iscorp0811-gmail.github.io",
   "basePath": "/james387/",
   "threadsHandle": "seongoh.cho",

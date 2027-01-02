@@ -4,7 +4,7 @@
 제목: "Về James"
 부제: "Người gặp gỡ con người, học từ cuộc đời và để lại những câu chuyện."
 상태: 공개
-원문해시: 4d06842b89f0
+원문해시: 9a6526086fa2
 번역방식: 로드(Claude) 번역 + 지티(ChatGPT) 교정
 번역자: 로드
 검토자: ChatGPT
@@ -51,6 +51,8 @@ Tôi không muốn để những câu chuyện ấy cứ thế trôi đi.
 Tôi muốn để lại cho gia đình mà tôi yêu thương, cho những người còn cả một chặng đường đời phía trước, và cho ai đó đang đi trên con đường giống tôi.
 
 *JAMES 366 — Những câu chuyện cuộc đời* đã bắt đầu như thế.
+
+Con số 366 là 365 ngày của một năm cộng thêm một ngày. Tôi gửi vào đó mong muốn sống hết mình hơn, như thể mình được trao thêm một ngày.
 
 ## Vì sao tôi lập thư phòng nhỏ này
 

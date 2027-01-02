@@ -48,9 +48,7 @@ export function loadStories(root, config) {
     const where = r.__src;
     const num = parseInt(String(r.number ?? '').replace(/[^\d]/g, ''), 10);
     if (!Number.isInteger(num) || num < 1) { errors.push(`[${where}] '번호'가 없거나 올바르지 않습니다. (예: 번호: 1)`); continue; }
-    // maxNumber: 이름을 387에서 366으로 바꾸기 전에 공개한 번호(386번)의 주소를 지키기 위한 상한입니다.
-    const maxNumber = config.maxNumber || config.goal;
-    if (num > maxNumber) { errors.push(`[${where}] 번호 ${num}은(는) 쓸 수 있는 가장 큰 번호 ${maxNumber}보다 큽니다.`); continue; }
+    if (num > config.goal) { errors.push(`[${where}] 번호 ${num}은(는) 목표 편수 ${config.goal}보다 큽니다.`); continue; }
     const title = String(r.title ?? '').trim();
     if (!title) { errors.push(`[${where}] '제목'이 비어 있습니다.`); continue; }
     if (!r.__sample && /^\s*\[예시\]/.test(title)) { errors.push(`[${where}] 제목이 "[예시]"로 시작합니다. 예시 원고는 실제 홈페이지에 올릴 수 없습니다. 실제 원고로 바꿔 주세요.`); continue; }
